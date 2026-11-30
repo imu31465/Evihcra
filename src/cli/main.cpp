@@ -123,7 +123,7 @@ std::string read_password(bool interactive, const std::string &lang) {
     return p;
 }
 int run(const std::vector<std::string> &args) {
-    std::string lang = "zh";
+    std::string lang = "ja";
     bool json = false;
     for (std::size_t i = 1; i < args.size(); ++i) {
         if (args[i] == "--json")
@@ -200,7 +200,7 @@ int run(const std::vector<std::string> &args) {
             else
                 o.inputs.push_back(fs::u8path(a));
         }
-        if ((o.maximize && explicit_target) || (ask && piped) || (lang != "zh" && lang != "en"))
+        if ((o.maximize && explicit_target) || (ask && piped) || (lang != "ja" && lang != "en"))
             throw Error("argument");
         if (!specified && !o.output.empty())
             o.format = infer(o.output);
