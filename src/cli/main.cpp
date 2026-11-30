@@ -76,7 +76,7 @@ std::string read_password(bool interactive, const std::string &lang) {
     DWORD mode = 0;
     bool terminal = GetConsoleMode(input, &mode) != 0;
     if (interactive && !terminal)
-        throw Error("argument", "--ask-password requires a terminal");
+        throw Error("argument", lang == "en" ? "--ask-password requires a terminal" : "--ask-passwordにはターミナルが必要です");
     if (interactive) {
         SetConsoleMode(input, mode & ~ENABLE_ECHO_INPUT);
         wchar_t buf[1025]{};
