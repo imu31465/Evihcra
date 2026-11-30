@@ -328,7 +328,7 @@ def package_export(root, manifest, inventories, destination, version, self_encod
         if actual != expected or actual_dirs != directories:
             raise ValueError(f"Archive content mismatch: {target}")
         result.append({"target": target, "stage": str(stage), "archive": str(archive),
-                       "files": len(expected), "experiment_files": sum(p.startswith("实验文件/") for p in hashes),
+                       "files": len(expected), "experiment_files": sum(p.startswith("実験ファイル/") for p in hashes),
                        "bytes": archive.stat().st_size, "sha256": digest(archive), "verified": True,
                        "self_archive": self_result})
     (destination / "SHA256SUMS.txt").write_text(
