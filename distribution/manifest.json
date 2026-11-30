@@ -6,9 +6,9 @@
   "public_source": {
     "files": [
       ".clang-format", ".gitignore", "CMakeLists.txt", "CMakePresets.json", "VERSION",
-      "LICENSE", "NOTICE", "README.md", "README_EN.md", "CHANGELOG.md", "CONTRIBUTING.md", "介绍文章.md",
+      "LICENSE", "NOTICE", "README.md", "README_補足.md", "CHANGELOG.md", "CONTRIBUTING.md", "紹介記事.md",
       "distribution/manifest.json", "third_party/checksums.json",
-      "实验文件/notes.txt", "实验文件/sample.bin", "实验文件/table.csv", "实验文件/demo-300.zip",
+      "実験ファイル/notes.txt", "実験ファイル/sample.bin", "実験ファイル/table.csv", "実験ファイル/demo-300.zip",
       "tools/build.ps1", "tools/generate_icon.py", "tools/capture_screenshots.py", "tools/distribution.py",
       "tests/core_tests.cpp", "tests/interop.py", "tests/gui_smoke.py", "tests/streaming_limits.py"
     ],
@@ -28,16 +28,16 @@
   "user_package": {
     "common": [
       {"source": "VERSION", "destination": "VERSION"},
-      {"source": "实验文件/notes.txt", "destination": "实验文件/notes.txt"},
-      {"source": "实验文件/sample.bin", "destination": "实验文件/sample.bin"},
-      {"source": "实验文件/table.csv", "destination": "实验文件/table.csv"},
-      {"source": "实验文件/demo-300.zip", "destination": "实验文件/demo-300.zip"},
+      {"source": "実験ファイル/notes.txt", "destination": "実験ファイル/notes.txt"},
+      {"source": "実験ファイル/sample.bin", "destination": "実験ファイル/sample.bin"},
+      {"source": "実験ファイル/table.csv", "destination": "実験ファイル/table.csv"},
+      {"source": "実験ファイル/demo-300.zip", "destination": "実験ファイル/demo-300.zip"},
       {"source": "README.md", "destination": "README.md"},
-      {"source": "README_EN.md", "destination": "README_EN.md"},
+      {"source": "README_補足.md", "destination": "README_補足.md"},
       {"source": "CHANGELOG.md", "destination": "CHANGELOG.md"},
       {"source": "CONTRIBUTING.md", "destination": "CONTRIBUTING.md"},
       {"source": "distribution/manifest.json", "destination": "distribution/manifest.json"},
-      {"source": "介绍文章.md", "destination": "介绍文章.md"},
+      {"source": "紹介記事.md", "destination": "紹介記事.md"},
       {"source": "LICENSE", "destination": "LICENSE"},
       {"source": "NOTICE", "destination": "NOTICE"},
       {"source": "third_party/mbedtls/LICENSE", "destination": "third_party/mbedtls/LICENSE"}
