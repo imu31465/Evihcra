@@ -1,5 +1,5 @@
-# Generated from distribution/manifest.json by tools/distribution.py --write-gitignore.
-# Unlisted files remain local. Review a source export before publishing.
+# distribution/manifest.jsonからtools/distribution.py --write-gitignoreで生成されます。
+# 一覧にないファイルはローカルに残します。公開前にソースの出力内容を確認してください。
 /*
 !/distribution/
 /distribution/*
@@ -32,7 +32,7 @@
 !/LICENSE
 !/NOTICE
 !/README.md
-!/README_EN.md
+!/README_補足.md
 !/VERSION
 !/distribution/manifest.json
 !/tests/core_tests.cpp
@@ -44,13 +44,13 @@
 !/tools/capture_screenshots.py
 !/tools/distribution.py
 !/tools/generate_icon.py
-!/介绍文章.md
-!/实验文件/demo-300.zip
-!/实验文件/notes.txt
-!/实验文件/sample.bin
-!/实验文件/table.csv
+!/紹介記事.md
+!/実験ファイル/demo-300.zip
+!/実験ファイル/notes.txt
+!/実験ファイル/sample.bin
+!/実験ファイル/table.csv
 
-# Never include generated intermediates or private key material.
+# 生成中間ファイルや秘密鍵などの機密情報は含めません。
 **/__pycache__/**
 **/*.pyc
 **/*.obj
