@@ -71,7 +71,7 @@ enum Id {
     ThemeSystem = 310,
     ThemeLight,
     ThemeDark,
-    LanguageZh = 320,
+    LanguageJa = 320,
     LanguageEn,
     Accent = 330,
     Help
@@ -96,7 +96,7 @@ struct App {
     HBRUSH background = nullptr, field = nullptr;
     int dpi = 96, theme = 0, sideScroll = 0, sideContent = 0;
     bool busy = false, closing = false, sizing = false, translating = false;
-    std::string lang = "zh";
+    std::string lang = "ja";
     std::thread worker;
     std::atomic_bool cancelled{false};
     std::atomic<std::uint64_t> inputDone{0}, inputTotal{0};
@@ -997,7 +997,7 @@ void settings_menu() {
     item(themes, ThemeSystem, tr("system"), app.theme == 0);
     item(themes, ThemeLight, tr("light"), app.theme == 1);
     item(themes, ThemeDark, tr("dark"), app.theme == 2);
-    item(languages, LanguageZh, L"简体中文", app.lang == "zh");
+    item(languages, LanguageJa, L"日本語", app.lang == "ja");
     item(languages, LanguageEn, L"English", app.lang == "en");
     item(menu, reinterpret_cast<UINT_PTR>(themes), tr("theme_label"), false, true);
     item(menu, reinterpret_cast<UINT_PTR>(languages), tr("language"), false, true);
@@ -1034,8 +1034,8 @@ void command(int id) {
         save_settings();
         return;
     }
-    if (id == LanguageZh || id == LanguageEn) {
-        app.lang = id == LanguageEn ? "en" : "zh";
+    if (id == LanguageJa || id == LanguageEn) {
+        app.lang = id == LanguageEn ? "en" : "ja";
         translate();
         save_settings();
         return;
