@@ -1,4 +1,4 @@
-// Evihcra's deliberately inefficient, standards-compatible encoding core.
+// Evihcraの、意図的に非効率な標準準拠エンコード処理のコアです。
 #include "stream.hpp"
 #include <cmath>
 #include <tuple>
@@ -87,7 +87,7 @@ class BitWriter {
         unsigned at = 0;
         while (bits >= 32) {
             std::uint32_t value = 0;
-            // DEFLATE transports little-endian bit fields, including on big-endian hosts.
+            // DEFLATEはビッグエンディアンのホスト上でも、ビットフィールドをリトルエンディアンで扱います。
             value = static_cast<std::uint32_t>(bytes[at]) |
                     (static_cast<std::uint32_t>(bytes[at + 1]) << 8) |
                     (static_cast<std::uint32_t>(bytes[at + 2]) << 16) |
@@ -148,8 +148,8 @@ struct Book {
         for (auto n : lengths)
             overhead += meta[n].size;
         overhead += meta[1].size;
-        // BFINAL is emitted separately; the remaining header is identical for
-        // every real block and can be copied without re-encoding the table.
+        // BFINALは個別に出力します。残りのヘッダーはすべての実データブロックで共通のため、
+        // 符号表を再エンコードせずにコピーできます。
         VectorSink sink;
         BitWriter writer(sink);
         writer.put(2, 2);
@@ -170,8 +170,8 @@ struct Book {
 };
 std::uint64_t encoded_size(std::uint64_t n, unsigned width, std::uint64_t blocks,
                            unsigned overhead) {
-    // Compute ceil((n*width + blocks*overhead)/8) without overflowing a
-    // temporary bit count when the final byte count remains representable.
+    // 最終的なバイト数が表現可能な場合に、一時的なビット数をオーバーフローさせずに
+    // ceil((n*width + blocks*overhead)/8) を計算します。
     auto bytes = add64(mul64(n / 8, width), mul64(blocks / 8, overhead));
     auto remainder = (n % 8) * width + (blocks % 8) * overhead;
     return add64(bytes, (remainder + 7) / 8);
