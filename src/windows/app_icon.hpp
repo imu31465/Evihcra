@@ -4,8 +4,8 @@
 namespace evihcra::ui {
 constexpr int AppIconResource = 101;
 
-// LoadImage without LR_SHARED transfers ownership to the caller. Window icon
-// handles remain alive until the window is destroyed or its DPI changes.
+// LR_SHAREDを指定せずにLoadImageを呼び出すと、呼び出し側がハンドルの所有権を持ちます。
+// ウィンドウのアイコンハンドルは、ウィンドウの破棄またはDPI変更まで保持します。
 inline HICON load_app_icon(HINSTANCE instance, int width, int height = 0) {
     return static_cast<HICON>(LoadImageW(instance, MAKEINTRESOURCEW(AppIconResource), IMAGE_ICON,
                                          width, height ? height : width, LR_DEFAULTCOLOR));
