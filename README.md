@@ -1,4 +1,4 @@
-<p align="center"><b>日本語</b> · <a href="README_EN.md">補足版</a></p>
+<p align="center"><b>日本語</b> · <a href="README_補足.md">補足版</a></p>
 
 <p align="center"><img src="docs/images/icon.png" width="112" height="112" alt="Evihcraのアイコン" /></p>
 
