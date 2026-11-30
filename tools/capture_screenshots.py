@@ -231,7 +231,7 @@ def main():
                 win32gui.PostMessage(about, win32con.WM_KEYDOWN, win32con.VK_ESCAPE, 0)
                 wait_until(lambda: not windows("EvihcraAboutWindow"))
                 wait_until(lambda: win32gui.IsWindowEnabled(window))
-            checks += ["Single-page About in zh/en without tabs or license/third-party text", "Metadata and buttons fit compact window",
+            checks += ["Single-page About in ja/en without tabs or license/third-party text", "Metadata and buttons fit compact window",
                        "Donation image works from an EXE-only directory", "Nested modal owner restoration",
                        "Esc closes About", "No external prototype attribution in GUI binary",
                        "All nine ICO frames embedded without changes", "Main/About/Support window icons and About header icon"]
