@@ -57,7 +57,7 @@ GUIの自動テストには、追加でpywin32、Pillow、独立した7-Zipが�
 py -3.11 tools/capture_screenshots.py --exe build/windows-x64-release/Evihcra.exe --images docs/images --evidence evidence/about-readme
 \`\`\`
 
-アプリ内の「このアプリについて」は1画面で、名前、バージョン、作者、アーキテクチャ、リポジトリ、ビルド日だけを表示します。情報のコピーと内蔵の応援機能を残します。著作権情報、ライセンス、サードパーティーのタブや本文は表示しません。製品の説明はREADME.md、README_EN.md、介绍文章.mdで管理します。これらのテキストは作者が直接編集できます。公開リポジトリはHenglie/Evihcraで、完全な配布ファイルは[GitHub Releases](https://github.com/Henglie/Evihcra/releases)にあります。
+アプリ内の「このアプリについて」は1画面で、名前、バージョン、作者、アーキテクチャ、リポジトリ、ビルド日だけを表示します。情報のコピーと内蔵の応援機能を残します。著作権情報、ライセンス、サードパーティーのタブや本文は表示しません。製品の説明はREADME.md、README_補足.md、紹介記事.mdで管理します。これらのテキストは作者が直接編集できます。公開リポジトリはHenglie/Evihcraで、完全な配布ファイルは[GitHub Releases](https://github.com/Henglie/Evihcra/releases)にあります。
 
 テストスクリプトは製品の実行時依存関係ではありません。独立した展開ツールもアプリには同梱しません。
 
@@ -91,7 +91,7 @@ py -3.11 tools/distribution.py --package-output dist/0.1.0 --report evidence/pac
 py -3.11 tools/distribution.py --package-output dist/0.1.0-self --self-encoder build/windows-x64-release/evihcra-cli.exe --self-size-mib 10 --report evidence/self-package-export.json
 \`\`\`
 
-.gitignoreは一覧から生成し、既定ですべてを除外して個別に許可する方式です。ただし、追跡済みGit履歴の確認を代替するものではありません。公開ソースをアップロードする前に、許可リストから独立したソースツリーを出力してビルドし、内部ディレクトリに依存していないことを確認してください。内部の发布清单.mdには許可と配布状態を記録し、公開ソースには含めません。完全パッケージは各プログラムのアーキテクチャに合わせます。Windows版はZIP、Linux CLI版は実行権限を保持したtar.xzです。生成後は各項目のパス、サイズ、SHA-256を確認し、独立した展開と起動検証を行います。ローカルでのパッケージ生成は、GitHubへのリリース公開を意味しません。
+.gitignoreは一覧から生成し、既定ですべてを除外して個別に許可する方式です。ただし、追跡済みGit履歴の確認を代替するものではありません。公開ソースをアップロードする前に、許可リストから独立したソースツリーを出力してビルドし、内部ディレクトリに依存していないことを確認してください。内部の公開用リリース一覧.mdには許可と配布状態を記録し、公開ソースには含めません。完全パッケージは各プログラムのアーキテクチャに合わせます。Windows版はZIP、Linux CLI版は実行権限を保持したtar.xzです。生成後は各項目のパス、サイズ、SHA-256を確認し、独立した展開と起動検証を行います。ローカルでのパッケージ生成は、GitHubへのリリース公開を意味しません。
 
 --self-encoderには、指定した現行CLIを使用します。Windowsでは直接ZIPを生成します。Linuxでは実行権限を保持したTARを生成してから、EvihcraでXZに符号化します。目標サイズは実際の符号化オーバーヘッドによって実現し、埋め草ファイルや無効なデータは追加しません。レポートには目標／実際のサイズ、エンコーダーのハッシュ、すべてのパッケージのSHA-256を記録します。
 
