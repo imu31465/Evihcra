@@ -4,9 +4,9 @@
 
 アイコンの元画像はsrc/windows/assets/icon.pngです。画像を差し替えた場合は、次のコマンドで複数サイズのICO、README用アイコン、ハッシュ一覧を更新します。
 
-\`\`\`powershell
+```powershell
 py -3.11 tools/generate_icon.py
-\`\`\`
+```
 
 Pillowはアイコンの再生成にのみ使用します。通常のCMakeビルドでは既存のICOをそのまま使用するため、Pythonはビルド時・実行時の依存関係になりません。GUIとCLIの両方にアイコンリソースが組み込まれます。
 
@@ -16,11 +16,11 @@ Pillowはアイコンの再生成にのみ使用します。通常のCMakeビル
 
 Visual Studio C++ツールとWindows SDKをインストールしてください。ビルドスクリプトはvswhereでツールチェーンを特定し、現在のプロセスに環境を読み込みます。システムのPATHは変更しません。
 
-\`\`\`powershell
+```powershell
 ./tools/build.ps1 -Arch x64
 ./tools/build.ps1 -Arch x86
 ./tools/build.ps1 -Arch arm64
-\`\`\`
+```
 
 生成されるファイルは、build/windows-<arch>-release/Evihcra.exe と evihcra-cli.exe です。ARM64はクロスビルドであり、x64ホスト上でARM64のテストプログラムを実行することはありません。コンパイラーの変更、コンソール文字コードの変更、破損したCMakeキャッシュの再生成が必要な場合は、-Freshを追加してください。
 
@@ -28,12 +28,12 @@ Visual Studio C++ツールとWindows SDKをインストールしてください�
 
 ### Linux
 
-\`\`\`sh
+```sh
 cmake --preset native-release
 cmake --build build/native-release --parallel 4
 ctest --test-dir build/native-release --output-on-failure
 ./build/native-release/evihcra-cli --help
-\`\`\`
+```
 
 コア部分の依存関係はC++17標準ライブラリと内蔵の暗号化ソースのみです。安全な乱数の生成にはシステムAPIを使用します。LinuxネイティブGUI、macOS / Android / HarmonyOS向けネイティブ画面は未実装です。
 
@@ -41,11 +41,11 @@ ctest --test-dir build/native-release --output-on-failure
 
 コアの検査にはCTestを使用します。形式間の互換性を検証するスクリプトは、Python標準ライブラリと独立した7-Zip展開ツールを使用して、実際のCLIを検査します。スクリプトは新しく作成した一時ディレクトリ内だけでテストデータを生成・展開します。
 
-\`\`\`powershell
+```powershell
 py -3.11 tests/interop.py --exe build/windows-x64-release/evihcra-cli.exe --sevenzip "C:/Program Files/7-Zip/7z.exe" --report evidence/interop-x64.json
 py -3.11 tests/gui_smoke.py --exe build/windows-x64-release/Evihcra.exe --evidence evidence/ui-compact
 py -3.11 tests/streaming_limits.py --exe build/windows-x64-release/evihcra-cli.exe --sevenzip "C:/Program Files/7-Zip/7z.exe" --large --report evidence/streaming/large-x64.json
-\`\`\`
+```
 
 GUIの自動テストには、追加でpywin32、Pillow、独立した7-Zipが必要です。GUIで生成したAES ZIPも検証します。テストは今回起動したプロセスだけを操作し、実行前の言語、テーマ、アクセントカラーの設定を復元します。ファイル一覧、条件付きコントロール、見積もり後の暗号化生成、設定メニュー構造、フォーカス移動、キャンセル後の復帰、小さいウィンドウでのレイアウトを検証します。メニューの実際のマウス操作、支援技術、複数モニターのDPI、画面の見た目は、引き続き手動で確認する必要があります。
 
@@ -53,9 +53,9 @@ GUIの自動テストには、追加でpywin32、Pillow、独立した7-Zipが�
 
 「このアプリについて」とドキュメント用のスクリーンショットはtools/capture_screenshots.pyで生成します（pefileも必要です）。中立的なサンプルファイルを使用し、今回起動したプログラムのウィンドウだけを撮影します。実際にZIPを生成して独立展開し、EXEを一時ディレクトリへ単独コピーして、内蔵ライセンス表示と応援画像を検証します。スクリーンショットとEXEのハッシュも記録します。リポジトリの作成や画像のアップロードは行いません。
 
-\`\`\`powershell
+```powershell
 py -3.11 tools/capture_screenshots.py --exe build/windows-x64-release/Evihcra.exe --images docs/images --evidence evidence/about-readme
-\`\`\`
+```
 
 アプリ内の「このアプリについて」は1画面で、名前、バージョン、作者、アーキテクチャ、リポジトリ、ビルド日だけを表示します。情報のコピーと内蔵の応援機能を残します。著作権情報、ライセンス、サードパーティーのタブや本文は表示しません。製品の説明はREADME.md、README_補足.md、紹介記事.mdで管理します。これらのテキストは作者が直接編集できます。公開リポジトリはHenglie/Evihcraで、完全な配布ファイルは[GitHub Releases](https://github.com/Henglie/Evihcra/releases)にあります。
 
@@ -74,7 +74,7 @@ py -3.11 tools/capture_screenshots.py --exe build/windows-x64-release/Evihcra.ex
 | 同梱実験データ | 紹介記事で使用した3つの元ファイルとdemo-300.zip | 正確な許可リストに登録して含める | 含める。展開して比較するためのデータ |
 | 内部記録と元資料 | 協業ルール、進捗、許可、内部研究、元資料の作業コピー、証拠、キャッシュ、エージェント起動スクリプト | 含めない | 含めない |
 
-\`\`\`powershell
+```powershell
 # 分類済みの全ファイルを確認する。未分類項目がある場合は失敗する
 py -3.11 tools/distribution.py --report evidence/distribution-review.json
 
@@ -89,7 +89,7 @@ py -3.11 tools/distribution.py --package-output dist/0.1.0 --report evidence/pac
 
 # Evihcra自身を使って、各完全パッケージを約10 MiBに符号化する
 py -3.11 tools/distribution.py --package-output dist/0.1.0-self --self-encoder build/windows-x64-release/evihcra-cli.exe --self-size-mib 10 --report evidence/self-package-export.json
-\`\`\`
+```
 
 .gitignoreは一覧から生成し、既定ですべてを除外して個別に許可する方式です。ただし、追跡済みGit履歴の確認を代替するものではありません。公開ソースをアップロードする前に、許可リストから独立したソースツリーを出力してビルドし、内部ディレクトリに依存していないことを確認してください。内部の公開用リリース一覧.mdには許可と配布状態を記録し、公開ソースには含めません。完全パッケージは各プログラムのアーキテクチャに合わせます。Windows版はZIP、Linux CLI版は実行権限を保持したtar.xzです。生成後は各項目のパス、サイズ、SHA-256を確認し、独立した展開と起動検証を行います。ローカルでのパッケージ生成は、GitHubへのリリース公開を意味しません。
 
