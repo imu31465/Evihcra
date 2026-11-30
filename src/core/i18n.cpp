@@ -5,7 +5,7 @@ namespace evihcra {
 std::string text(const std::string &key, const std::string &language) {
     using Pair = std::pair<const char *, const char *>;
     static const std::map<std::string, Pair> strings = {
-        {"app", {"不圧縮アーカイブ Evihcra", "Evihcra"}},
+        {"app", {"不圧縮パック Evihcra", "Evihcra"}},
         {"settings", {"設定", "Settings"}},
         {"language", {"言語", "Language"}},
         {"remove_short", {"削除", "Remove"}},
@@ -84,7 +84,7 @@ std::string text(const std::string &key, const std::string &language) {
         {"dark", {"ダーク", "Dark"}},
         {"accent", {"アクセントカラー…", "Accent…"}},
         {"about", {"このアプリについて", "About"}},
-        {"about_title", {"Evihcraについて", "About Evihcra"}},
+        {"about_title", {"不圧縮パック（Evihcra）について", "About Evihcra"}},
         {"version_label", {"バージョン", "Version"}},
         {"author_line", {"作者：Henglie / EternalBlaze", "Author: Henglie / EternalBlaze"}},
         {"repository_label", {"公開リポジトリ：Henglie/Evihcra", "Public repository: Henglie/Evihcra"}},
