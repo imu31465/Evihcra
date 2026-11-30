@@ -1,100 +1,108 @@
-# 开发与验证
+# 開発と検証
 
-运行版本由 `VERSION` 唯一维护。CMake 生成版本头、Windows 清单和版本资源。修改版本需要项目授权。
+実行ファイルのバージョンはVERSIONで一元管理します。CMakeがバージョンヘッダー、Windowsマニフェスト、バージョンリソースを生成します。バージョンの変更にはプロジェクトの許可が必要です。
 
-图标原图为 `src/windows/assets/icon.png`；替换后运行 `py -3.11 tools/generate_icon.py` 同步多尺寸 ICO、README 图标和哈希表。Pillow 只用于重新生成图标；普通 CMake 构建直接使用已有 ICO，不增加 Python 构建/运行依赖。GUI 与 CLI 均嵌入图标资源。
+アイコンの元画像はsrc/windows/assets/icon.pngです。画像を差し替えた場合は、次のコマンドで複数サイズのICO、README用アイコン、ハッシュ一覧を更新します。
 
-## 构建
+\`\`\`powershell
+py -3.11 tools/generate_icon.py
+\`\`\`
 
-Windows：安装 Visual Studio C++ 工具与 Windows SDK。构建脚本通过 vswhere 定位工具链，在当前进程载入环境，不修改系统 PATH。
+Pillowはアイコンの再生成にのみ使用します。通常のCMakeビルドでは既存のICOをそのまま使用するため、Pythonはビルド時・実行時の依存関係になりません。GUIとCLIの両方にアイコンリソースが組み込まれます。
 
-```powershell
+## ビルド
+
+### Windows
+
+Visual Studio C++ツールとWindows SDKをインストールしてください。ビルドスクリプトはvswhereでツールチェーンを特定し、現在のプロセスに環境を読み込みます。システムのPATHは変更しません。
+
+\`\`\`powershell
 ./tools/build.ps1 -Arch x64
 ./tools/build.ps1 -Arch x86
 ./tools/build.ps1 -Arch arm64
-```
+\`\`\`
 
-产物为 `build/windows-<arch>-release/Evihcra.exe` 和 `evihcra-cli.exe`。ARM64 是交叉构建，脚本不会在 x64 主机执行 ARM64 测试程序。首次更换编译器、控制台编码或损坏的 CMake 缓存时加 `-Fresh`。
+生成されるファイルは、build/windows-<arch>-release/Evihcra.exe と evihcra-cli.exe です。ARM64はクロスビルドであり、x64ホスト上でARM64のテストプログラムを実行することはありません。コンパイラーの変更、コンソール文字コードの変更、破損したCMakeキャッシュの再生成が必要な場合は、-Freshを追加してください。
 
-使用开发者终端也可运行 `cmake --preset windows-release`、`cmake --build build/windows-x64-release`。x86 / ARM64 preset 需要先载入对应架构环境。
+開発者用ターミナルを使用する場合は、cmake --preset windows-release と cmake --build build/windows-x64-release でもビルドできます。x86 / ARM64のプリセットを使用する前に、対象アーキテクチャの環境を読み込んでください。
 
-Linux：
+### Linux
 
-```sh
+\`\`\`sh
 cmake --preset native-release
 cmake --build build/native-release --parallel 4
 ctest --test-dir build/native-release --output-on-failure
 ./build/native-release/evihcra-cli --help
-```
+\`\`\`
 
-核心只依赖 C++17 标准库与内置加密源码；安全随机数由系统 API 提供。Linux 原生 GUI、macOS / Android / HarmonyOS 原生壳尚未实现。
+コア部分の依存関係はC++17標準ライブラリと内蔵の暗号化ソースのみです。安全な乱数の生成にはシステムAPIを使用します。LinuxネイティブGUI、macOS / Android / HarmonyOS向けネイティブ画面は未実装です。
 
-## 测试
+## テスト
 
-核心检查由 CTest 执行。格式互通脚本用 Python 标准库和独立 7-Zip 解码器，覆盖实际 CLI；脚本只在新建临时目录内生成和解压测试数据。
+コアの検査にはCTestを使用します。形式間の互換性を検証するスクリプトは、Python標準ライブラリと独立した7-Zip展開ツールを使用して、実際のCLIを検査します。スクリプトは新しく作成した一時ディレクトリ内だけでテストデータを生成・展開します。
 
-```powershell
+\`\`\`powershell
 py -3.11 tests/interop.py --exe build/windows-x64-release/evihcra-cli.exe --sevenzip "C:/Program Files/7-Zip/7z.exe" --report evidence/interop-x64.json
 py -3.11 tests/gui_smoke.py --exe build/windows-x64-release/Evihcra.exe --evidence evidence/ui-compact
 py -3.11 tests/streaming_limits.py --exe build/windows-x64-release/evihcra-cli.exe --sevenzip "C:/Program Files/7-Zip/7z.exe" --large --report evidence/streaming/large-x64.json
-```
+\`\`\`
 
-GUI 自动化另需 pywin32、Pillow 与独立 7-Zip（验证 GUI 生成的 AES ZIP）。它只操作本次创建的进程，并恢复运行前的语言、主题和强调色设置。覆盖列表、条件控件、预估后加密生成、设置菜单结构、焦点循环、取消恢复和短窗口布局。菜单的实际鼠标点击、辅助技术、多显示器 DPI 与人工观感仍须人工验收。
+GUIの自動テストには、追加でpywin32、Pillow、独立した7-Zipが必要です。GUIで生成したAES ZIPも検証します。テストは今回起動したプロセスだけを操作し、実行前の言語、テーマ、アクセントカラーの設定を復元します。ファイル一覧、条件付きコントロール、見積もり後の暗号化生成、設定メニュー構造、フォーカス移動、キャンセル後の復帰、小さいウィンドウでのレイアウトを検証します。メニューの実際のマウス操作、支援技術、複数モニターのDPI、画面の見た目は、引き続き手動で確認する必要があります。
 
-流式测试在 Windows 使用 psutil 采样进程内存，在 Linux 也可直接读取 `/proc`。默认覆盖 300 MiB 实际输入、超过 1 GiB 产物、16 GiB 稀疏文件规划和真实取消；`--large` 追加 4 GiB 以上输入的 ZIP64 独立解压及 65,536 成员，需至少 8 GiB 可用测试空间。Linux 额外通过进程文件大小限制制造真实系统写入失败，确认未提交产物且临时文件清理。测试数据都在本次新建临时目录中，完成后移除。
+ストリームテストはWindowsではpsutilでプロセスのメモリを測定し、Linuxでは/procから直接読み取ります。通常は300 MiBの実データ入力、1 GiBを超える生成物、16 GiBのスパースファイルの計画、実際のキャンセルを検証します。--largeを指定すると、4 GiBを超える入力のZIP64を独立展開するテストと、65,536項目のテストを追加します。このテストには8 GiB以上の空き容量が必要です。Linuxではプロセスのファイルサイズ制限を使って実際の書き込み失敗を発生させ、ファイルが出力先に配置されず、一時ファイルが削除されることを確認します。テストデータは今回作成した一時ディレクトリに置き、終了後に削除します。
 
-关于页与文档截图由 `tools/capture_screenshots.py` 生成（另需 pefile）。它使用中性演示文件，只捕获本次创建的程序窗口，实际生成并独立解压 ZIP；将 EXE 单独复制到临时目录，验证内嵌许可和投喂图片，并记录截图/EXE 哈希。不会创建仓库或上传图片。
+「このアプリについて」とドキュメント用のスクリーンショットはtools/capture_screenshots.pyで生成します（pefileも必要です）。中立的なサンプルファイルを使用し、今回起動したプログラムのウィンドウだけを撮影します。実際にZIPを生成して独立展開し、EXEを一時ディレクトリへ単独コピーして、内蔵ライセンス表示と応援画像を検証します。スクリーンショットとEXEのハッシュも記録します。リポジトリの作成や画像のアップロードは行いません。
 
-```powershell
+\`\`\`powershell
 py -3.11 tools/capture_screenshots.py --exe build/windows-x64-release/Evihcra.exe --images docs/images --evidence evidence/about-readme
-```
+\`\`\`
 
-软件内关于页为单页面，只放名称、版本、作者、架构、仓库和构建日期，保留复制信息及内置投喂；没有版权信息、许可证和第三方页签或正文。产品介绍分别维护 `README.md`、`README_EN.md` 和 `介绍文章.md`。作者可直接编辑这些文本。公开仓库为 `Henglie/Evihcra`，完整发行附件见 [GitHub Releases](https://github.com/Henglie/Evihcra/releases)。
+アプリ内の「このアプリについて」は1画面で、名前、バージョン、作者、アーキテクチャ、リポジトリ、ビルド日だけを表示します。情報のコピーと内蔵の応援機能を残します。著作権情報、ライセンス、サードパーティーのタブや本文は表示しません。製品の説明はREADME.md、README_EN.md、介绍文章.mdで管理します。これらのテキストは作者が直接編集できます。公開リポジトリはHenglie/Evihcraで、完全な配布ファイルは[GitHub Releases](https://github.com/Henglie/Evihcra/releases)にあります。
 
-测试脚本不是产品运行依赖；独立解压器不随应用分发。
+テストスクリプトは製品の実行時依存関係ではありません。独立した展開ツールもアプリには同梱しません。
 
-## 公开源码、内部文件与用户包
+## 公開ソース、内部ファイル、ユーザーパッケージ
 
-文件选择以 [`distribution/manifest.json`](distribution/manifest.json) 为唯一机器清单，未列入的文件默认留在本地。`tools/distribution.py` 核对边界、导出源码，并按清单生成本地完整包及 SHA-256；不提交或上传。
+公開対象のファイルはdistribution/manifest.jsonを唯一の機械可読な一覧として管理します。一覧に含まれないファイルは、既定ではローカルに残します。tools/distribution.pyが境界を確認し、ソースコードを出力し、一覧に基づいてローカル用の完全なパッケージとSHA-256を生成します。これらは自動的にコミットまたはアップロードされません。
 
-| 类别 | 内容 | GitHub 源码 | 用户包 |
+| 分類 | 内容 | GitHubソース | ユーザーパッケージ |
 |---|---|---|---|
-| 可公开实现 | `src/`、`include/`、`cmake/`、CMake 工程、内置依赖及许可 | 是 | 编译进程序；不带源码 |
-| 可公开工程工具 | 清单指定的 `tools/`、`tests/`、格式配置 | 是 | 否 |
-| 可公开文档资源 | 中英 README、介绍文章、CHANGELOG、CONTRIBUTING、图标与中性截图 | 是 | 按用户包清单附带文档和截图 |
-| 用户运行产物 | 对应平台的 GUI / CLI | 否，成品另行发行 | 是 |
-| 随包实验资源 | `实验文件/` 中文章演示的三个原文件和 `demo-300.zip` | 是，精确列入白名单 | 是，供直接解压比对 |
-| 内部记录与原始材料 | 协作规则、进度、授权、内部研究、原资料工作副本、证据、缓存、代理启动脚本 | 否 | 否 |
+| 公開可能な実装 | src/、include/、cmake/、CMakeプロジェクト、内蔵依存関係とライセンス | 含める | プログラムにコンパイル。ソースは含めない |
+| 公開可能な開発ツール | 一覧で指定されたtools/、tests/、形式設定 | 含める | 含めない |
+| 公開可能なドキュメント | 日本語README、補足README、紹介記事、CHANGELOG、CONTRIBUTING、アイコン、中立的なスクリーンショット | 含める | パッケージ一覧に従って文書と画像を同梱 |
+| ユーザー向け実行ファイル | 対象プラットフォームのGUI / CLI | 含めない。成果物は別途配布 | 含める |
+| 同梱実験データ | 紹介記事で使用した3つの元ファイルとdemo-300.zip | 正確な許可リストに登録して含める | 含める。展開して比較するためのデータ |
+| 内部記録と元資料 | 協業ルール、進捗、許可、内部研究、元資料の作業コピー、証拠、キャッシュ、エージェント起動スクリプト | 含めない | 含めない |
 
-```powershell
-# 核对全部已分类文件；未分类项使命令失败
+\`\`\`powershell
+# 分類済みの全ファイルを確認する。未分類項目がある場合は失敗する
 py -3.11 tools/distribution.py --report evidence/distribution-review.json
 
-# 依据已审清单更新 Git 忽略规则
+# 確認済みの一覧に基づいてGitの除外ルールを更新する
 py -3.11 tools/distribution.py --write-gitignore
 
-# 导出到一个尚不存在的目录，并逐文件核对 SHA-256
+# まだ存在しないディレクトリにソースを出力し、各ファイルのSHA-256を確認する
 py -3.11 tools/distribution.py --source-output .cache/public-source-review --report evidence/source-export.json
 
-# 构建各目标后，生成本地完整包；输出目录必须不存在
+# 各ターゲットをビルドした後、ローカル用の完全なパッケージを生成する
 py -3.11 tools/distribution.py --package-output dist/0.1.0 --report evidence/package-export.json
 
-# 用 Evihcra 自己把每个完整包编码到约 10 MiB
+# Evihcra自身を使って、各完全パッケージを約10 MiBに符号化する
 py -3.11 tools/distribution.py --package-output dist/0.1.0-self --self-encoder build/windows-x64-release/evihcra-cli.exe --self-size-mib 10 --report evidence/self-package-export.json
-```
+\`\`\`
 
-`.gitignore` 由清单生成，采用默认忽略、逐项放行；不能用它代替对已跟踪 Git 历史的审查。正式源码上传前，必须从白名单导出的独立源码树构建，确保不依赖内部目录。内部 `发布清单.md` 记录授权和发行状态，不进入公开源码。完整包使用各自的程序架构，Windows 为 ZIP，Linux CLI 为 tar.xz 并保留可执行权限。生成后逐成员校验路径、大小及 SHA-256，再做独立解包与入口验证；本地打包不等于已上传发行。
+.gitignoreは一覧から生成し、既定ですべてを除外して個別に許可する方式です。ただし、追跡済みGit履歴の確認を代替するものではありません。公開ソースをアップロードする前に、許可リストから独立したソースツリーを出力してビルドし、内部ディレクトリに依存していないことを確認してください。内部の发布清单.mdには許可と配布状態を記録し、公開ソースには含めません。完全パッケージは各プログラムのアーキテクチャに合わせます。Windows版はZIP、Linux CLI版は実行権限を保持したtar.xzです。生成後は各項目のパス、サイズ、SHA-256を確認し、独立した展開と起動検証を行います。ローカルでのパッケージ生成は、GitHubへのリリース公開を意味しません。
 
-`--self-encoder` 用指定的现用 CLI 编码：Windows 直接生成 ZIP；Linux 先生成保留可执行权限的 TAR，再由 Evihcra 编码为 XZ。目标大小通过真实编码开销达到，不添加填充文件或无效数据。报告记录目标/实际大小、编码器哈希和所有包的 SHA-256。
+--self-encoderには、指定した現行CLIを使用します。Windowsでは直接ZIPを生成します。Linuxでは実行権限を保持したTARを生成してから、EvihcraでXZに符号化します。目標サイズは実際の符号化オーバーヘッドによって実現し、埋め草ファイルや無効なデータは追加しません。レポートには目標／実際のサイズ、エンコーダーのハッシュ、すべてのパッケージのSHA-256を記録します。
 
-## 结构
+## ディレクトリ構成
 
-- `include/evihcra/core.hpp`：共享模型、规划、取消和创建入口；可选任务限制默认 0。
-- `src/core/`：64 KiB 数据缓冲、流式 DEFLATE / LZMA2、增量校验、容器/ZIP64、加密与双语文案。
-- `src/cli/`：无交互 JSON、密码输入、退出码与取消。
-- `src/windows/`：Win32 原生列表/输入、紧凑布局、后台任务；`native_theme` 用 GDI+ 绘制按钮、勾选框、下拉框、列表表头、分组和菜单。
-- `src/windows/about.cpp`：单页面关于窗口、复制信息、内置投喂图片；`assets/contribution.jpg` 是构建资源，运行时从 EXE 读取。
-- `third_party/`：内置依赖、原始许可与文件校验表。
-- `实验文件/`：只提供文章演示的 `notes.txt`、`sample.bin`、`table.csv` 和 `demo-300.zip`；完整包根目录的 `SHA256SUMS.txt` 包含这四个文件的校验值。完整实验工程及验证集不随包。
+- include/evihcra/core.hpp：共通モデル、計画、キャンセル、生成処理の入口。任意のタスク上限の既定値は0。
+- src/core/：64 KiBデータバッファー、ストリーム形式のDEFLATE / LZMA2、増分チェックサム、コンテナ／ZIP64、暗号化、二言語の表示文言。
+- src/cli/：非対話型JSON、パスワード入力、終了コード、キャンセル。
+- src/windows/：Win32ネイティブの一覧／入力、コンパクトなレイアウト、バックグラウンドタスク。native_themeはGDI+でボタン、チェックボックス、ドロップダウン、一覧ヘッダー、グループ、メニューを描画。
+- src/windows/about.cpp：1画面の「このアプリについて」、情報コピー、内蔵応援画像。assets/contribution.jpgはビルド時のリソースで、実行時はEXEから読み込みます。
+- third_party/：内蔵依存関係、元のライセンス、ファイル検証一覧。
+- 実験ファイル/：紹介記事で使ったnotes.txt、sample.bin、table.csv、demo-300.zipのみを収録。完全パッケージのルートにあるSHA256SUMS.txtには、これら4ファイルの検証値を記録します。完全な実験プロジェクトと検証用データセットは同梱しません。
 
-新增格式先明确数据块约束和精确长度模型，再接规划、写入与独立解压验证。不得只改扩展名，不得靠插入无作用的字段或空块达到目标。
+新しい形式を追加するときは、まずデータブロックの制約と正確な長さのモデルを明確にし、その後、計画、書き込み、独立した展開検証を実装します。拡張子だけを変更したり、意味のないフィールドや空ブロックを挿入して目標サイズを実現したりしてはいけません。
