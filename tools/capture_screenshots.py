@@ -31,20 +31,20 @@ def wait_until(predicate, seconds=15):
         if value:
             return value
         time.sleep(0.05)
-    raise AssertionError("Application operation timed out")
+    raise AssertionError("アプリケーションの操作がタイムアウトしました")
 
 
 def main():
     ctypes.windll.user32.SetProcessDpiAwarenessContext(ctypes.c_void_p(-4))
-    parser = argparse.ArgumentParser()
-    parser.add_argument("--exe", required=True, type=Path)
-    parser.add_argument("--images", required=True, type=Path)
-    parser.add_argument("--evidence", required=True, type=Path)
+    parser = argparse.ArgumentParser(description="実際のWindowsアプリを起動して日本語／英語の画面を撮影し、アーカイブ生成を検証します。")
+    parser.add_argument("--exe", required=True, type=Path, help="撮影対象のEvihcra.exeのパス")
+    parser.add_argument("--images", required=True, type=Path, help="スクリーンショット画像の出力先")
+    parser.add_argument("--evidence", required=True, type=Path, help="検証レポートと証拠の保存先")
     parser.add_argument("--samples-output", type=Path,
                         help="実際に使用したサンプル入力と生成ZIPを新しいディレクトリに保存します")
     args = parser.parse_args()
     if args.samples_output and args.samples_output.exists():
-        parser.error("--samples-output must be a new directory")
+        parser.error("--samples-outputにはまだ存在しないディレクトリを指定してください")
     exe = args.exe.resolve()
     args.images.mkdir(parents=True, exist_ok=True)
     args.evidence.mkdir(parents=True, exist_ok=True)
