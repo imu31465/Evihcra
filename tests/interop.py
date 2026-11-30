@@ -105,7 +105,7 @@ def main():
         samples_output.mkdir(parents=True, exist_ok=False)
     with tempfile.TemporaryDirectory(prefix="evihcra-interop-") as temporary:
         root = Path(temporary)
-        source = root / "测试 data.bin"
+        source = root / "テスト data.bin"
         rng = random.Random(20261128)
         samples = [b"", b"\xff", bytes(range(256)) * 16, bytes(rng.randrange(256) for _ in range(65537))]
 
@@ -184,7 +184,7 @@ def main():
         for fmt, codec, encryption in [("zip", "deflate", "aes256"), ("zip", "deflate", "zipcrypto"),
                                        ("7z", "deflate", "aes256"), ("7z", "lzma2", "aes256"), ("7z", "lzma2", "none")]:
             dest = root / f"encrypted-{fmt}-{codec}-{encryption}.{fmt}"
-            password = ("test-pass-2026" if fmt == "zip" else "测试-pass-2026") if encryption != "none" else None
+            password = ("test-pass-2026" if fmt == "zip" else "日本語-pass-2026") if encryption != "none" else None
             result = cli("create", [source], dest, "--format", fmt, "--codec", codec, "--encryption", encryption, password=password)
             assert result["archive_bytes"] == dest.stat().st_size
             assert (unpack7(dest, password) / source.name).read_bytes() == encrypted_payload
@@ -193,10 +193,10 @@ def main():
                 assert p.returncode != 0, "誤ったパスワードが受け入れられました"
             cases.append({"case": f"{fmt}/{codec}/{encryption}", "archive_bytes": dest.stat().st_size})
 
-        directory = root / "目录 with spaces"
-        (directory / "空目录").mkdir(parents=True)
+        directory = root / "フォルダー with spaces"
+        (directory / "空フォルダー").mkdir(parents=True)
         (directory / "empty").write_bytes(b"")
-        (directory / "中文.txt").write_bytes(samples[2])
+        (directory / "日本語.txt").write_bytes(samples[2])
         long_name = "long-name-" * 14 + ".txt"
         (directory / long_name).write_bytes(b"long path contents\0\r\n")
         expected = {directory.name + "/" + p.name: p.read_bytes() for p in directory.iterdir() if p.is_file()}
@@ -210,12 +210,12 @@ def main():
                 with tarfile.open(fileobj=io.BytesIO(raw)) as archive:
                     actual = {m.name: archive.extractfile(m).read() for m in archive if m.isfile()}
                     assert actual == expected
-                    assert archive.getmember(directory.name + "/空目录").isdir()
+                    assert archive.getmember(directory.name + "/空フォルダー").isdir()
                 assert len(raw) == result["stream_bytes"]
             else:
                 restored = unpack7(dest)
                 assert {p.relative_to(restored).as_posix(): p.read_bytes() for p in restored.rglob("*") if p.is_file()} == expected
-                assert (restored / directory.name / "空目录").is_dir()
+                assert (restored / directory.name / "空フォルダー").is_dir()
             cases.append({"case": f"{fmt}/directory", "archive_bytes": dest.stat().st_size})
 
         source.write_bytes(samples[2])
@@ -256,7 +256,7 @@ def main():
         cli("create", [directory], root / "folder.gz", "--format", "gzip", error="single_file")
         cli("create", [source], root / "bad.rar", "--format", "rar", error="format")
         cli("create", [source], root / "bad.xz", "--format", "xz", "--encryption", "aes256", password="test", error="encryption")
-        cli("create", [source], root / "unicode.zip", "--encryption", "aes256", password="中文密码", error="zip_password_ascii")
+        cli("create", [source], root / "unicode.zip", "--encryption", "aes256", password="日本語パスワード", error="zip_password_ascii")
         cli("create", [source, source], root / "duplicate.zip", error="duplicate")
         for bad in ("nan", "inf", "-2", "300garbage"):
             cli("plan", [source], root / "invalid.zip", "--target", bad, error="number")
