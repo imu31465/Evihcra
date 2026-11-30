@@ -508,7 +508,11 @@ void layout() {
     const int settingsWidth = 74;
     const int aboutX = width - 10 - aboutWidth;
     const int settingsX = aboutX - 8 - settingsWidth;
-    put(Count, x + 4, 14, std::max(30, settingsX - x - 12), 19);
+    const int countX = x + 4;
+    const int countWidth = settingsX - countX - 8;
+    ShowWindow(app.c.at(Count), countWidth >= 44 ? SW_SHOW : SW_HIDE);
+    if (countWidth >= 44)
+        put(Count, countX, 14, countWidth, 19);
     put(Settings, settingsX, 10, settingsWidth, 26);
     put(About, aboutX, 10, aboutWidth, 26);
     put(Files, 10, 44, leftWidth, bodyHeight);
