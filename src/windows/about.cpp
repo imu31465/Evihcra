@@ -328,8 +328,34 @@ LRESULT CALLBACK donation_proc(HWND h, UINT msg, WPARAM w, LPARAM l) {
                 int drawWidth = static_cast<int>(s->image->GetWidth() * factor),
                     drawHeight = static_cast<int>(s->image->GetHeight() * factor);
                 g.SetInterpolationMode(Gdiplus::InterpolationModeHighQualityBicubic);
-                g.DrawImage(s->image.get(), d.rcItem.left + (width - drawWidth) / 2,
-                            d.rcItem.top + (height - drawHeight) / 2, drawWidth, drawHeight);
+                int imageX = d.rcItem.left + (width - drawWidth) / 2;
+                int imageY = d.rcItem.top + (height - drawHeight) / 2;
+                g.DrawImage(s->image.get(), imageX, imageY, drawWidth, drawHeight);
+
+                // 内蔵QR画像の下部に残る中国語の見出しを、選択中の言語で描き直します。
+                Gdiplus::RectF banner(
+                    static_cast<Gdiplus::REAL>(imageX),
+                    static_cast<Gdiplus::REAL>(imageY + drawHeight * 0.855),
+                    static_cast<Gdiplus::REAL>(drawWidth),
+                    static_cast<Gdiplus::REAL>(drawHeight * 0.13));
+                Gdiplus::SolidBrush bannerBrush(Gdiplus::Color(255, 225, 182, 55));
+                g.FillRectangle(&bannerBrush, banner);
+
+                Gdiplus::FontFamily fontFamily(L"Yu Gothic UI");
+                Gdiplus::Font labelFont(
+                    &fontFamily, std::max(14.0f, static_cast<Gdiplus::REAL>(drawWidth) * 0.04f),
+                    Gdiplus::FontStyleBold, Gdiplus::UnitPixel);
+                Gdiplus::SolidBrush labelBrush(Gdiplus::Color(255, 255, 255, 255));
+                Gdiplus::StringFormat labelFormat;
+                labelFormat.SetAlignment(Gdiplus::StringAlignmentCenter);
+                labelFormat.SetLineAlignment(Gdiplus::StringAlignmentCenter);
+                Gdiplus::RectF labelBounds(
+                    banner.X + banner.Width * 0.025f, banner.Y,
+                    banner.Width * 0.95f, banner.Height);
+                const wchar_t *label = s->about->language == "en"
+                    ? L"Combined WeChat / Alipay QR"
+                    : L"WeChat／Alipay共通QRコード";
+                g.DrawString(label, -1, &labelFont, labelBounds, &labelFormat, &labelBrush);
             }
             return TRUE;
         }
