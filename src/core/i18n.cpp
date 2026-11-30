@@ -101,7 +101,7 @@ std::string text(const std::string &key, const std::string &language) {
         {"donate", {"応援…", "Support…"}},
         {"donate_title", {"作者への応援", "Support the author"}},
         {"donate_hint",
-         {"QRコードを読み取り、任意で作者を応援できます。応援は完全に任意で、機能に影響することはありません。",
+         {"内蔵のWeChat／Alipay用QRコードから作者を応援できます。応援は任意で、どの機能にも影響しません。",
           "Scan with WeChat / Alipay. Entirely voluntary; all features remain available."}},
         {"donate_offline",
          {"画像はプログラムに内蔵されているため、この画面を開く際にインターネット接続は不要です。",
