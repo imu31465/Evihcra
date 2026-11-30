@@ -1,4 +1,4 @@
-"""Capture the real application with synthetic, public-safe demo data.
+"""公開して問題のない合成サンプルデータを使い、実際のアプリ画面を撮影します。
 
 Requires Windows, pywin32, Pillow and pefile. Never captures the desktop.
 Checks the embedded licenses and donation asset, then runs an EXE-only copy.
@@ -41,7 +41,7 @@ def main():
     parser.add_argument("--images", required=True, type=Path)
     parser.add_argument("--evidence", required=True, type=Path)
     parser.add_argument("--samples-output", type=Path,
-                        help="Keep the actual demo inputs and generated ZIP in a new directory")
+                        help="実際に使用したサンプル入力と生成ZIPを新しいディレクトリに保存します")
     args = parser.parse_args()
     if args.samples_output and args.samples_output.exists():
         parser.error("--samples-output must be a new directory")
@@ -73,8 +73,8 @@ def main():
     for index in range(count):
         source_entry = struct.unpack_from("<BBBBHHII", source_icon, 6 + index * 16)
         group_entry = struct.unpack_from("<BBBBHHIH", groups[101], 6 + index * 14)
-        # RC normalizes a PNG entry's planes/bit-count fields; the image bytes
-        # and dimensions must still be identical to the source ICO.
+        # RCはPNGエントリーのプレーン数／ビット数フィールドを正規化します。
+        # それでも画像データと寸法は元のICOと一致している必要があります。
         assert source_entry[:4] == group_entry[:4]
         assert source_entry[6] == group_entry[6]
         size, offset = source_entry[-2:]
@@ -175,7 +175,7 @@ def main():
             win32gui.SendMessage(control(105), win32con.WM_SETTEXT, 0, str(dest))
             win32gui.SendMessage(control(113), win32con.BM_CLICK, 0, 0)
             wait_until(lambda: win32gui.IsWindowEnabled(control(113)))
-            assert "预计产物" in get_text(control(121))
+            assert "見積もりサイズ" in get_text(control(121))
             win32gui.SendMessage(control(114), win32con.BM_CLICK, 0, 0)
             wait_until(lambda: win32gui.IsWindowEnabled(control(114)))
             with zipfile.ZipFile(dest) as archive:
@@ -193,7 +193,7 @@ def main():
             screenshot(window, "encryption-en.png")
             win32gui.SendMessage(window, win32con.WM_COMMAND, 320, 0)
             screenshot(window, "encryption.png")
-            checks.append("Documented example is an actual independently decoded archive")
+            checks.append("説明に掲載した例が実際に生成され、独立した展開検証にも成功すること")
 
             for language, suffix in ((320, ""), (321, "-en")):
                 win32gui.SendMessage(window, win32con.WM_COMMAND, language, 0)
@@ -204,13 +204,13 @@ def main():
                 assert win32gui.SendMessage(about, win32con.WM_GETICON, win32con.ICON_BIG, 0)
                 assert win32gui.SendMessage(about, win32con.WM_GETICON, win32con.ICON_SMALL, 0)
                 assert win32gui.SendMessage(find_control(about, 1007), win32con.STM_GETICON, 0, 0)
-                assert not find_control(about, 1010), "About must not contain a tab control"
-                assert not find_control(about, 1011), "About must not contain the old license body"
+                assert not find_control(about, 1010), "このアプリについて画面にタブコントロールが含まれてはいけません"
+                assert not find_control(about, 1011), "このアプリについて画面に旧ライセンス本文が含まれてはいけません"
                 page_text = "\n".join(get_text(find_control(about, identifier))
                                       for identifier in (1001, 1002, 1003, 1004, 1005, 1006))
                 assert "Henglie/Evihcra" in page_text and "Henglie" in page_text
                 for unwanted in ("Copyright", "Apache", "Mbed TLS", "ライセンス", "サードパーティー", "著作権情報", "AntiArchive",
-                                 "开发版", "未发布", "Development", "unreleased"):
+                                 "開発版", "未公開", "Development", "unreleased"):
                     assert unwanted not in page_text, unwanted
                 assert "0.1.0" in get_text(find_control(about, 1002))
                 screenshot(about, f"about{suffix}.png")
@@ -231,7 +231,7 @@ def main():
                 win32gui.PostMessage(about, win32con.WM_KEYDOWN, win32con.VK_ESCAPE, 0)
                 wait_until(lambda: not windows("EvihcraAboutWindow"))
                 wait_until(lambda: win32gui.IsWindowEnabled(window))
-            checks += ["Single-page About in ja/en without tabs or license/third-party text", "Metadata and buttons fit compact window",
+            checks += ["日本語／英語の「このアプリについて」画面にタブやライセンス／第三者情報の本文がないこと", "メタデータとボタンがコンパクトな画面内に収まること",
                        "Donation image works from an EXE-only directory", "Nested modal owner restoration",
                        "Esc closes About", "No external prototype attribution in GUI binary",
                        "All nine ICO frames embedded without changes", "Main/About/Support window icons and About header icon"]
@@ -243,7 +243,7 @@ def main():
                 kept.mkdir(parents=True, exist_ok=False)
                 shutil.copytree(inputs, kept / "原始文件")
                 shutil.copyfile(dest, kept / "demo-300.zip")
-                checks.append("Actual screenshot inputs and ZIP preserved for the experiment bundle")
+                checks.append("実際のスクリーンショット用入力とZIPを実験データとして保存")
         report = {"status": "PASS", "exe_sha256": hashlib.sha256(exe.read_bytes()).hexdigest(),
                   "screenshots": captured, "checks": checks,
                   "demo": {"source_bytes": source_bytes, "archive_bytes": round(source_bytes * actual_ratio / 100),
