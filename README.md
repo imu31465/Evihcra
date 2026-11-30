@@ -80,9 +80,9 @@ Windows版はC++によるネイティブアプリケーションです。実行�
 
 ソースからビルドするには、Visual Studio C++ツール、Windows SDK、CMake、Ninjaが必要です。
 
-\`\`\`powershell
+```powershell
 ./tools/build.ps1 -Arch x64
-\`\`\`
+```
 
 生成されるファイル：
 
@@ -95,7 +95,7 @@ Windows版はC++によるネイティブアプリケーションです。実行�
 
 以下のコマンドは、プログラムがあるディレクトリで実行します。
 
-\`\`\`powershell
+```powershell
 # ファイルを作成せず、サイズだけ見積もる
 .\\evihcra-cli.exe plan "資料" -o "資料.zip" --target 300 --json
 
@@ -110,7 +110,7 @@ Windows版はC++によるネイティブアプリケーションです。実行�
 
 # 現在の符号化テンプレート内で最大化する
 .\\evihcra-cli.exe create "data.bin" -o "maximum.zip" --maximize
-\`\`\`
+```
 
 formats は対応範囲を返します。--lang ja または --lang en で出力言語を指定でき、既定値は日本語です。--json は機械処理しやすい形式で結果を返します。パスワードは --ask-password または --password-stdin から入力してください。コマンドライン引数に平文パスワードを指定する方法はありません。すべてのオプションは --help で確認できます。
 
