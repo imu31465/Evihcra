@@ -1,4 +1,4 @@
-"""Run the actual Win32 app, preview/create, switch languages/themes and cancel.
+"""実際のWin32アプリを起動し、見積もり・生成、言語／テーマの切り替え、キャンセルを検証します。
 
 Only operates on the process created here and restores its settings afterward.
 """
@@ -78,7 +78,7 @@ def main():
                     if win32gui.GetDlgCtrlID(hwnd) == identifier:
                         matches.append(hwnd)
                 win32gui.EnumChildWindows(window, collect_child, None)
-                assert matches, f"Missing control {identifier}"
+                assert matches, f"コントロールが見つかりません: {identifier}"
                 return matches[0]
             click = lambda identifier: win32gui.SendMessage(control(identifier), win32con.BM_CLICK, 0, 0)
 
@@ -90,8 +90,8 @@ def main():
             win32gui.SendMessage(window, win32con.WM_COMMAND, 311, 0)  # Theme = light
             assert win32gui.GetClassName(control(100)) == "SysListView32"
             assert not win32gui.GetWindowLong(window, win32con.GWL_STYLE) & win32con.WS_VSCROLL
-            assert not win32gui.IsWindowVisible(control(108)), "ZIP should not show the 7z codec selector"
-            assert not win32gui.IsWindowVisible(control(112)), "Unencrypted mode should not show a password field"
+            assert not win32gui.IsWindowVisible(control(108)), "ZIP形式では7zの圧縮方式を表示しないこと"
+            assert not win32gui.IsWindowVisible(control(112)), "暗号化しない設定ではパスワード欄を表示しないこと"
             dest = root / "gui-result.zip"
             win32gui.SendMessage(control(105), win32con.WM_SETTEXT, 0, str(dest))
             buffer = ctypes.create_unicode_buffer(32768)
@@ -134,7 +134,7 @@ def main():
             assert win32gui.GetWindowText(control(114)) == "Create archive"
             assert "Created" in win32gui.GetWindowText(control(121))
             screenshot("gui-en-dark.png")
-            # Format-dependent controls and default-window fit, including encrypted 7z.
+            # 形式に応じたコントロールの切り替えと、7z暗号化時を含む既定ウィンドウへの収まりを検証します。
             select(107, 1)
             select(111, 1)
             assert win32gui.IsWindowVisible(control(108))
@@ -146,7 +146,7 @@ def main():
             screenshot("gui-en-dark-encrypted.png")
             select(111, 0)
             select(107, 0)
-            # Opening the actual native settings menu must not block or crash the app.
+            # 実際のネイティブ設定メニューを開いても、アプリが停止・クラッシュしないことを検証します。
             win32gui.PostMessage(window, win32con.WM_COMMAND, 123, 0)
             def find_menu():
                 menus = []
@@ -168,14 +168,14 @@ def main():
             with winreg.OpenKey(winreg.HKEY_CURRENT_USER, key_path) as settings:
                 assert winreg.QueryValueEx(settings, "Theme")[0] == 1, winreg.QueryValueEx(settings, "Theme")
             win32gui.SendMessage(window, win32con.WM_COMMAND, 312, 0)
-            # The custom-painted combo retains the native keyboard selection.
+            # 独自描画のコンボボックスで、ネイティブのキーボード選択操作が維持されることを検証します。
             win32gui.PostMessage(window, win32con.WM_NEXTDLGCTL, control(107), 1)
             time.sleep(0.05)
             win32gui.SendMessage(control(107), win32con.WM_KEYDOWN, win32con.VK_DOWN, 0)
             win32gui.SendMessage(control(107), win32con.WM_KEYUP, win32con.VK_DOWN, 0)
             assert win32gui.SendMessage(control(107), win32con.CB_GETCURSEL, 0, 0) == 1
             select(107, 0)
-            # Encryption through the real UI shares the core and produces a valid ZIP AES file.
+            # 実際の画面からの暗号化が共通コアを使い、有効なZIP AESファイルを生成することを検証します。
             select(111, 1)
             win32gui.SendMessage(control(112), win32con.WM_SETTEXT, 0, "gui-test-password")
             encrypted = root / "gui-encrypted.zip"
@@ -188,7 +188,7 @@ def main():
             test = subprocess.run(["C:/Program Files/7-Zip/7z.exe", "t", str(encrypted), "-pgui-test-password"], capture_output=True, timeout=20)
             assert test.returncode == 0, test.stderr
             select(111, 0)
-            # Cancellation through the real GUI worker, not a mocked token.
+            # モックのトークンではなく、GUIの実際のワーカースレッドを通じてキャンセルします。
             source.write_bytes(b"a" * (32 * 1024 * 1024))
             cancelled_output = root / "cancelled.zip"
             win32gui.SendMessage(control(105), win32con.WM_SETTEXT, 0, str(cancelled_output))
@@ -200,7 +200,7 @@ def main():
             assert "Cancelled" in win32gui.GetWindowText(control(121))
             assert not cancelled_output.exists()
             assert not list(root.glob("*.tmp"))
-            # The window remains usable after cancellation.
+            # キャンセル後もウィンドウを操作できることを検証します。
             source.write_bytes(original)
             win32gui.SendMessage(control(110), win32con.BM_SETCHECK, win32con.BST_UNCHECKED, 0)
             click(114)
@@ -220,7 +220,7 @@ def main():
                 rect = win32gui.GetWindowRect(control(identifier))
                 assert rect[2] <= panel_rect[0] + panel_width + 1, (identifier, rect, panel_rect, panel_width)
             screenshot("gui-short-window.png")
-            # Tab order must include all visible workflow controls and scroll focused controls into view.
+            # Tabによる移動順に表示中の操作項目がすべて含まれ、フォーカスされた項目が見える位置へスクロールされることを検証します。
             win32gui.PostMessage(window, win32con.WM_NEXTDLGCTL, control(101), 1)
             time.sleep(0.05)
             seen = set()
@@ -254,7 +254,7 @@ def main():
             win32gui.PostMessage(window, win32con.WM_CLOSE, 0, 0)
             process.wait(timeout=10)
             assert process.returncode == 0
-        report = {"status": "PASS", "exe_sha256": hashlib.sha256(args.exe.read_bytes()).hexdigest(), "checks": ["native report list", "compact window without page scrolling", "actual GUI preview", "actual GUI creation + independent ZIP decode", "ja/en via settings commands", "light/dark", "conditional codec/password controls", "encrypted controls fit default window", "actual settings popup + submenu structure", "native combo key selection", "encrypted preview to create + independent 7-Zip test", "Tab focus traversal", "worker cancellation", "recovery after cancellation", "short-window panel scrolling", "empty-input action state", "clean exit"], "limits": "Automated GUI smoke only; manual menu mouse selection, DPI, accessibility and visual acceptance remain open."}
+        report = {"status": "PASS", "exe_sha256": hashlib.sha256(args.exe.read_bytes()).hexdigest(), "checks": ["ネイティブのファイル一覧", "画面全体のスクロールが不要なコンパクト表示", "GUIでのサイズ見積もり", "GUIでの生成と独立したZIP展開検証", "設定メニューからの日本語／英語切り替え", "ライト／ダークテーマ", "形式に応じた圧縮方式／パスワード欄", "暗号化設定が既定ウィンドウ内に収まること", "実際の設定ポップアップとサブメニュー構造", "コンボボックスのキーボード選択", "暗号化の見積もりから生成までと独立した7-Zip検証", "Tabによるフォーカス移動", "ワーカーのキャンセル", "キャンセル後の復帰", "小さいウィンドウでのパネルスクロール", "空入力時の操作状態", "正常終了"], "limits": "このテストはGUIの自動スモークテストのみです。メニューのマウス操作、DPI、アクセシビリティ、画面の見た目は手動確認が必要です。"}
         (args.evidence / "gui-report.json").write_text(json.dumps(report, indent=2), encoding="utf-8")
         print(json.dumps(report))
     finally:
