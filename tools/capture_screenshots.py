@@ -209,7 +209,7 @@ def main():
                 page_text = "\n".join(get_text(find_control(about, identifier))
                                       for identifier in (1001, 1002, 1003, 1004, 1005, 1006))
                 assert "Henglie/Evihcra" in page_text and "Henglie" in page_text
-                for unwanted in ("Copyright", "Apache", "Mbed TLS", "许可证", "第三方", "版权信息", "AntiArchive",
+                for unwanted in ("Copyright", "Apache", "Mbed TLS", "ライセンス", "サードパーティー", "著作権情報", "AntiArchive",
                                  "开发版", "未发布", "Development", "unreleased"):
                     assert unwanted not in page_text, unwanted
                 assert "0.1.0" in get_text(find_control(about, 1002))
