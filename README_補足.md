@@ -45,21 +45,21 @@ Windows版はネイティブアプリケーションで、実行時にPython、Q
 
 ビルドにはVisual Studio C++ツール、Windows SDK、CMake、Ninjaが必要です。
 
-\`\`\`powershell
+```powershell
 ./tools/build.ps1 -Arch x64
-\`\`\`
+```
 
 Windowsでは build/windows-x64-release/Evihcra.exe または evihcra-cli.exe を実行します。ほかのWindowsアーキテクチャには -Arch x86 または -Arch arm64 を指定します。LinuxではCLIをビルドできます。詳細は[開発ガイド](CONTRIBUTING.md)を参照してください。
 
 ## CLIの使用例
 
-\`\`\`powershell
+```powershell
 .\\evihcra-cli.exe plan "資料" -o "資料.zip" --target 300 --json
 .\\evihcra-cli.exe create "資料" -o "資料.zip" --target 300
 .\\evihcra-cli.exe create "data.bin" -o "data.gz" --target 300 --tolerance 0.1
 .\\evihcra-cli.exe create "資料" -o "資料.7z" --encryption aes256 --ask-password
 .\\evihcra-cli.exe create "data.bin" -o "最大化.zip" --maximize
-\`\`\`
+```
 
 formats は対応機能を返します。--lang ja は日本語、--lang en は英語のメッセージを選択します。既定値は日本語です。--json は機械処理可能な結果を返します。パスワードは --ask-password または --password-stdin で入力します。平文パスワードをコマンドライン引数に指定する機能はありません。すべてのオプションは --help で確認できます。
 
