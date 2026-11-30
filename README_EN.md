@@ -1,159 +1,115 @@
-<p align="center"><a href="README.md">简体中文</a> · <b>English</b></p>
+# 補足ガイド（旧英語版READMEの日本語訳）
 
-<p align="center"><img src="docs/images/icon.png" width="112" height="112" alt="Evihcra icon" /></p>
+このファイルは、以前の英語版READMEに記載していた補足情報を日本語でまとめたものです。基本的な使い方と最新の概要は、[README.md](README.md)を参照してください。
 
-<h1 align="center">Evihcra · 不压缩包</h1>
+## 主な機能
 
-<p align="center"><b>Make files larger—and still extract them normally.</b><br/>Standard archive formats, no meaningless filler. Local processing, native Windows UI and a CLI.</p>
+- 元ファイルより大きなアーカイブを作成し、一般的な展開ソフトで内容を復元できます。
+- 300%などの目標比率を設定し、生成前に実現可能なサイズを確認できます。
+- 「最大化」により、現在の符号化テンプレート内でサイズを大きくできます。
+- 入力、出力、項目数、ブロック数に既定の上限を設けず、データと暗号化をストリーム形式で処理します。必要に応じてZIP64を自動使用します。
+- ZIP、7z、gzip、zlib、XZ、TAR複合形式に対応します。
+- ZIP AES-256、従来方式のZipCrypto、7z AES-256によるパスワード保護に対応します。
+- Win32 + GDI+によるWindowsネイティブ画面を備えています。日本語を既定とし、英語、ライト／ダークテーマ、アクセントカラー、ドラッグ＆ドロップ、キャンセルを利用できます。
+- CLIからサイズ計画、生成、JSON出力、比率の許容誤差を指定できます。
 
-## 📥 Download
+## サイズ比率の考え方
 
-- [GitHub Releases · v0.1.0](https://github.com/Henglie/Evihcra/releases/tag/v0.1.0)
-- [Baidu Netdisk](https://pan.baidu.com/s/1EH207Hm-uszWzZke2Tq7gg?pwd=0000) · Access code: `0000`
-- [Quark Drive](https://pan.quark.cn/s/886145399d4d)
+**比率 = 最終アーカイブのバイト数 ÷ 元ファイルのバイト数 × 100%**
 
-<p align="center"><img src="docs/images/main-en.png" width="96%" alt="Evihcra creates a ZIP archive at an actual ratio of 300.019%" /></p>
+300%は元データのおよそ3倍のサイズです。コンテナのディレクトリ、チェックサム、暗号化などの必要なオーバーヘッドも最終サイズに含みます。空のフォルダーは元データのサイズに加算しません。入力がすべて空の場合、比率は定義できません。
 
-**Version 0.1.0** · [Henglie/Evihcra](https://github.com/Henglie/Evihcra)
+サンプルでは、合計208,484バイトの3ファイルから625,491バイトのZIPを生成しました。実際の比率は300.019%で、展開した各ファイルの内容は元ファイルと一致します。
 
-## ✨ What it does
+符号長と有効なブロック数は離散的なため、任意の入力から任意の比率を正確に生成できるとは限りません。厳密な条件が必要な場合は、CLIの --tolerance 0.1 のように許容誤差を指定します。この例では、目標との差を最大±0.1パーセントポイントに制限し、条件を満たさない場合はファイル生成前に失敗します。
 
-- Creates **archives larger than the original files**, readable by ordinary extraction software.
-- Accepts a target ratio such as `300%`, previews the attainable size, then creates the archive.
-- Lets the current encoder template be as inefficient as it can with **Maximize**.
-- Streams data and encryption with no default input, output, member-count or block-count cap; uses ZIP64 automatically when needed.
-- Writes ZIP, 7z, gzip, zlib, XZ and TAR combinations for folders.
-- Offers ZIP AES-256, legacy ZipCrypto and 7z AES-256 password protection.
-- Provides a native Win32 + GDI+ interface with Chinese/English, light/dark themes, an accent color, drag-and-drop and cancellation.
-- Exposes planning, creation, JSON output and strict ratio tolerance through a CLI for scripts and AI tools.
+## 対応形式と注意点
 
-Use it to study encoding overhead, make archive test fixtures, or just drop in a few files and see how big they get. The extra disk space is very real. 😂
-
-## 🚀 Quick start
-
-1. Open **Evihcra.exe**.
-2. Use Add files / Add folder, or drop items into the window.
-3. Choose the format, target ratio and encryption on the right.
-4. Choose an output filename that does not exist.
-5. Select **Preview size** and review the original size, archive size and actual ratio.
-6. Select **Create archive**, then extract it with your usual archive tool.
-
-Source files are unchanged and existing outputs are never overwritten. Cancellation stops the current task; only completed output is committed to the destination.
-
-## 📐 What does 300% mean?
-
-**Ratio = final archive bytes / original file bytes × 100%**
-
-`300%` means roughly three times the original size. Yes, bigger is the point here. Container directories, checksums and encryption overhead count toward the final size. Empty folders add no source bytes; entirely empty input has no defined ratio.
-
-The screenshot is from a real run: **208,484 bytes** across three demo files produced a **625,491-byte** ZIP, an actual ratio of **300.019%**. Each extracted file matches its original content.
-
-![The three original demo files and the archive properties of demo-300.zip](docs/images/demo-result.png)
-
-The properties window counts the compressed data; the ratio here uses the complete ZIP file, including its directory and other required overhead.
-
-Not every percentage is exactly representable: code lengths and nonempty block counts are discrete. The UI reports the actual result. For strict requirements, CLI `--tolerance 0.1` allows at most ±0.1 percentage points and rejects an unattainable request before creating a file.
-
-## 📦 Formats
-
-| Format | Input | Codec | Password protection |
+| 形式 | 入力 | 圧縮方式 | パスワード保護 |
 |---|---|---|---|
-| ZIP | Multiple files, folders and empty entries | DEFLATE | AES-256 AE-2 / ZipCrypto |
-| 7z | Multiple files, folders and empty entries | DEFLATE / LZMA2 | 7z AES-256 |
-| gzip / zlib | One file | DEFLATE | None |
-| XZ | One file | LZMA2 | None |
-| tar.gz / tar.zlib / tar.xz | Multiple files and folders | TAR + corresponding codec | None |
+| ZIP | 複数ファイル、フォルダー、空の項目 | DEFLATE | AES-256 AE-2 / ZipCrypto |
+| 7z | 複数ファイル、フォルダー、空の項目 | DEFLATE / LZMA2 | 7z AES-256 |
+| gzip / zlib | 単一ファイル | DEFLATE | なし |
+| XZ | 単一ファイル | LZMA2 | なし |
+| tar.gz / tar.zlib / tar.xz | 複数ファイル、フォルダー | TAR + 対応する圧縮方式 | なし |
 
-Unicode filenames are supported. Choose a TAR combination for folder input to gzip, zlib or XZ. ZIP passwords currently require printable ASCII for interoperability; use **7z AES-256 for Unicode passwords**. ZipCrypto is weak legacy protection. 7z currently encrypts file data, leaving filenames visible; empty-only 7z archives cannot use data encryption.
+Unicodeファイル名に対応しています。gzip、zlib、XZにフォルダーを入力する場合は、TAR複合形式を選択してください。ZIPのパスワードには現在、印字可能なASCII文字のみ使用できます。Unicode文字を含むパスワードには7z AES-256を使用してください。
 
-RAR remains under independent open-source research. This build cannot create RAR files and does not invoke an external WinRAR backend.
+ZipCryptoは互換性のための古い方式で、保護強度は低いものです。7zではファイルデータが暗号化されますが、ファイル名は表示されます。空の項目だけを含む7zアーカイブでは、データ暗号化を有効にできません。
 
-## 🖼️ Screenshots
+RARの作成機能はありません。RARは独立したオープンソース研究の対象であり、外部のWinRARを呼び出すこともありません。
 
-| 7z and encryption | About and version |
-|---|---|
-| ![7z encoding and AES-256 options](docs/images/encryption-en.png) | ![Single-page About with version, author, repository and support](docs/images/about-en.png) |
+## 実行とビルド
 
-<details>
-<summary>Chinese UI and light theme</summary>
+Windows版はネイティブアプリケーションで、実行時にPython、Qt、WebView、7-Zip、外部暗号化DLLを必要としません。GUIとCLIは独立した実行ファイルで、ランタイムを静的リンクしています。
 
-![Chinese dark theme](docs/images/main-dark.png)
+ビルドにはVisual Studio C++ツール、Windows SDK、CMake、Ninjaが必要です。
 
-![Light theme](docs/images/main-light.png)
-
-</details>
-
-Settings contains language, light/dark/system theme and accent color. `Ctrl+A` selects list entries, `Delete` removes them, `Tab` / `Shift+Tab` moves focus, and `Esc` cancels an active task.
-
-## 🛠️ Run and build
-
-The native Windows application needs no Python, Qt, WebView, 7-Zip or external encryption DLL at runtime. GUI and CLI are separate executables with a statically linked runtime.
-
-To build, install Visual Studio C++ tools, the Windows SDK, CMake and Ninja:
-
-```powershell
+\`\`\`powershell
 ./tools/build.ps1 -Arch x64
-```
+\`\`\`
 
-Run `build/windows-x64-release/Evihcra.exe` or `evihcra-cli.exe`. Use `-Arch x86` or `-Arch arm64` for other Windows architectures. Linux supports the CLI. See [CONTRIBUTING.md](CONTRIBUTING.md) for build and validation details.
+Windowsでは build/windows-x64-release/Evihcra.exe または evihcra-cli.exe を実行します。ほかのWindowsアーキテクチャには -Arch x86 または -Arch arm64 を指定します。LinuxではCLIをビルドできます。詳細は[開発ガイド](CONTRIBUTING.md)を参照してください。
 
-## ⌨️ CLI
+## CLIの使用例
 
-Run these commands from the application directory:
+\`\`\`powershell
+.\\evihcra-cli.exe plan "documents" -o "documents.zip" --target 300 --json
+.\\evihcra-cli.exe create "documents" -o "documents.zip" --target 300
+.\\evihcra-cli.exe create "data.bin" -o "data.gz" --target 300 --tolerance 0.1
+.\\evihcra-cli.exe create "documents" -o "documents.7z" --encryption aes256 --ask-password
+.\\evihcra-cli.exe create "data.bin" -o "maximum.zip" --maximize
+\`\`\`
 
-```powershell
-.\evihcra-cli.exe plan "documents" -o "documents.zip" --target 300 --json
-.\evihcra-cli.exe create "documents" -o "documents.zip" --target 300
-.\evihcra-cli.exe create "data.bin" -o "data.gz" --target 300 --tolerance 0.1
-.\evihcra-cli.exe create "documents" -o "documents.7z" --encryption aes256 --ask-password
-.\evihcra-cli.exe create "data.bin" -o "maximum.zip" --maximize
-```
+formats は対応機能を返します。--lang ja は日本語、--lang en は英語のメッセージを選択します。既定値は日本語です。--json は機械処理可能な結果を返します。パスワードは --ask-password または --password-stdin で入力します。平文パスワードをコマンドライン引数に指定する機能はありません。すべてのオプションは --help で確認できます。
 
-`formats` reports supported capabilities; `--lang en` selects English messages; `--json` produces machine-readable output. Passwords use `--ask-password` or `--password-stdin`, never a plaintext command-line password argument. See `--help` for all options.
+終了コードは、0が成功、2が引数または制約のエラー、3が実行時エラー、130がキャンセルです。
 
-Exit codes: `0` success, `2` invalid arguments or constraints, `3` runtime error, `130` cancelled.
+## 大容量ファイルと制約
 
-## 📋 Current limits
+データと暗号化は固定サイズのバッファーを使ってストリーム処理します。以前の64 MiB / 256 MiBの既定上限や固定サイズ制限は撤廃されています。入力サイズ、出力サイズ、項目数、ブロック数にアプリケーション側の既定上限はありません。
 
-- Payloads and encryption are streamed through fixed-size buffers. The former 64 MiB / 256 MiB defaults and fixed maximums have been removed. There is no default application limit on input size, output size, member count or block count.
-- ZIP64 is automatic for large sizes, offsets or entry counts. Actual disk capacity, filesystem capabilities and format integer ranges still apply. Cancellation or a write failure removes the task's temporary output.
-- Optional caller-selected limits remain available as `--max-input-mib`, `--max-output-mib` and `--max-blocks`; all default to `0` (unlimited).
-- Real checks include an input larger than 4 GiB producing a roughly 7.5 GiB ZIP64 with independent extraction, and a ZIP64 containing 65,536 members. Payload memory stays bounded; names and directory metadata still grow with entry count.
-- Maximization applies to the current template and any explicitly selected task limits, with no claim of a global mathematical optimum. Multi-file ratio planning does not guarantee the globally nearest result.
-- File bytes, paths and empty directories are preserved; original timestamps, ACLs and other filesystem metadata are not fully retained.
-- Windows x64/x86 and the Linux x64 CLI have runtime checks. GUI validation is primarily on Windows x64. ARM64 is cross-compiled and untested on target hardware; other native GUIs remain unfinished.
+ZIPのサイズ、オフセット、項目数がZIP32の範囲を超えるとZIP64を自動使用します。ただし、実際にはディスク容量、ファイルシステム、形式が扱える整数範囲の制約があります。キャンセルや書き込み失敗が発生した場合は、一時ファイルを削除します。
 
-## 💖 Privacy and support
+任意の上限は --max-input-mib、--max-output-mib、--max-blocks で指定できます。すべて既定値は0（無制限）です。
 
-Files and passwords stay on your computer. No uploads, networking or telemetry. Only language, theme and accent preferences are saved; passwords are not persisted.
+4 GiBを超える入力から約7.5 GiBのZIP64を生成して独立した展開を行ったほか、65,536項目を含むZIP64も検証しています。ファイルデータ用メモリの使用量は一定ですが、ファイル名やディレクトリなどのメタデータは項目数に応じて増加します。
 
-If this slightly ridiculous experiment made you smile, you can buy the author a snack through **About → Support…**. It's entirely optional and doesn't affect any features. The support image is embedded in the executable and works offline, even when the EXE is copied on its own.
+「最大化」は現在のテンプレートと、明示的に指定されたタスク上限の範囲で動作します。数学的な意味での全体最適を保証するものではありません。複数ファイルの比率計画も、目標に最も近い値を保証するものではありません。
 
-## 🧪 Original experiments and examples
+ファイルの内容、パス、空のディレクトリは保持しますが、元のタイムスタンプ、ACL、その他のファイルシステムメタデータは完全には保持しません。
 
-The complete package includes [`实验文件/`](实验文件/) (experiment files): the three originals from the article, `notes.txt`, `sample.bin` and `table.csv`, plus the actual [`demo-300.zip`](实验文件/demo-300.zip). The originals total 208,484 bytes; the ZIP is 625,491 bytes. Extract and compare them, or drop the originals into Evihcra to reproduce the example.
+Windows x64 / x86とLinux x64 CLIは実行検証済みです。Windows GUIは主にx64で検証しています。ARM64はクロスビルド済みですが、実機検証は未完了です。そのほかのプラットフォーム向けネイティブGUIは未実装です。
 
-## 📝 Changes
+## プライバシーと応援
+
+ファイルとパスワードはPC上で処理します。アップロード、ネットワーク通信、テレメトリー収集は行いません。保存する設定は言語、テーマ、アクセントカラーのみで、パスワードは保存しません。
+
+「このアプリについて → 作者を応援…」から任意で作者を応援できます。応援は完全に任意で、機能に影響することはありません。画像は実行ファイルに内蔵されているため、オフラインでも表示できます。
+
+## 同梱の実験データ
+
+紹介記事で使った notes.txt、sample.bin、table.csv と、対応する demo-300.zip は [実験ファイル/](実験ファイル/) に収録しています。元ファイルの合計は208,484バイト、ZIPのサイズは625,491バイトです。展開して内容を比較するか、元ファイルをEvihcraに追加して同じ例を再現できます。
+
+## 更新履歴
 
 ### 0.1.0
 
-- Target ratios, size previews, maximization and standard archive creation.
-- Streaming encoding/encryption without default file-size, entry or block caps, with automatic ZIP64.
-- The article's three original files and matching demo ZIP included in every complete package.
-- ZIP / 7z encryption, Unicode filenames, folders and empty entries.
-- Compact Win32 + GDI+ UI, two languages, light/dark themes and CLI / JSON.
-- Single-page About, version and repository details, embedded support image and information copying.
+- 目標比率、サイズ見積もり、最大化、標準アーカイブ形式の作成。
+- 既定のファイルサイズ、項目数、ブロック数の上限を設けないストリーム形式の符号化と暗号化、およびZIP64の自動使用。
+- 紹介記事で使用した3つの元ファイルと、それに対応するZIPを同梱。
+- ZIP / 7zの暗号化、Unicodeファイル名、フォルダー、空の項目に対応。
+- コンパクトなWin32 + GDI+画面、日本語／英語、ライト／ダークテーマ、CLI / JSONに対応。
+- バージョンとリポジトリ情報を表示する「このアプリについて」画面、内蔵の応援画像、情報コピー機能。
 
-See [CHANGELOG.md](CHANGELOG.md) for the full record.
+詳しい履歴は[CHANGELOG.md](CHANGELOG.md)を参照してください。
 
-## 🌈 Community
+## コミュニティとライセンス
 
-- [Linux.Do](https://linux.do) — this project thinks highly of the LinuxDo community!
-
-## 📚 Documentation and license
-
-- [Introduction article (Chinese)](介绍文章.md) · [Development guide](CONTRIBUTING.md)
-- Public repository: [Henglie/Evihcra](https://github.com/Henglie/Evihcra) · [Issue tracker](https://github.com/Henglie/Evihcra/issues)
-- Author: Henglie / EternalBlaze.
-- Licensed under [Apache License 2.0](LICENSE); embedded components are listed in [NOTICE](NOTICE).
+- [Linux.Do](https://linux.do) — 本プロジェクトはLinux.Doコミュニティを応援しています。
+- [紹介記事](紹介記事.md) · [開発ガイド](CONTRIBUTING.md)
+- 公開リポジトリ：[Henglie/Evihcra](https://github.com/Henglie/Evihcra)
+- 課題管理：[GitHub Issues](https://github.com/Henglie/Evihcra/issues)
+- 作者：Henglie / EternalBlaze
+- [Apache License 2.0](LICENSE)で公開しています。組み込まれているコンポーネントは[NOTICE](NOTICE)を参照してください。
 - Copyright © 2026 Henglie.
