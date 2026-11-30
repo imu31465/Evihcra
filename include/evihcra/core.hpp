@@ -70,7 +70,7 @@ EncodingPlan plan_lzma2(std::uint64_t, double desired_bytes, std::uint64_t cap, 
                         bool pure);
 Bytes encode_deflate(const Bytes &, const EncodingPlan &, const Control & = {});
 Bytes encode_lzma2(const Bytes &, const EncodingPlan &, const Control & = {});
-std::string text(const std::string &key, const std::string &language = "zh");
+std::string text(const std::string &key, const std::string &language = "ja");
 std::string json_escape(const std::string &);
 std::string plan_json(const Plan &, const Options &, bool written);
 std::string utf8(const fs::path &);
