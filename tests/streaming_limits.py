@@ -1,4 +1,4 @@
-"""Exercise streaming and ZIP64 with real CLI outputs and independent decoders.
+"""実際のCLI出力と独立した展開ツールを使い、ストリーム処理とZIP64を検証します。
 
 --large performs a >4 GiB ZIP64 round trip and a >65535-member archive. All
 generated data stays in a new temporary directory. psutil measures CLI RSS.
@@ -61,7 +61,7 @@ def zeros(stream, size):
         block = stream.read(MIB)
         if not block:
             break
-        assert block == expected[:len(block)], "Changed source bytes"
+        assert block == expected[:len(block)], "元データのバイト列が変更されています"
         total += len(block)
     assert total == size, (total, size)
 
@@ -118,13 +118,13 @@ def main():
             print(json.dumps(case), flush=True)
 
         source = root / "source.bin"
-        # Larger than the former maximum input, with output beyond the former
-        # 1 GiB hard ceiling. No override flags are supplied.
+        # 以前の入力上限を超えるデータを使用し、生成物も従来の1 GiB上限を超えます。
+        # 上限を変更するオプションは指定しません。
         sparse_file(source, 300*MIB+17)
         result, peak, elapsed = call("create", [source], root/"large.zip", "--target", "400")
         assert result["source_bytes"] > 256*MIB and result["archive_bytes"] > GIB
         assert (root/"large.zip").stat().st_size == result["archive_bytes"]
-        assert peak < 96*MIB, f"Payload is still buffered in memory: {peak}"
+        assert peak < 96*MIB, f"データ全体がまだメモリに保持されています: {peak}"
         with zipfile.ZipFile(root/"large.zip") as archive:
             with archive.open(source.name) as stream:
                 zeros(stream, source.stat().st_size)
@@ -157,8 +157,8 @@ def main():
             record(fmt+"/300MiB streaming", peak, elapsed, output_bytes=result["archive_bytes"])
             dest.unlink()
 
-        # Explicit, caller-selected limits remain opt-in and are no longer
-        # constrained by arbitrary maxima in argument parsing.
+        # 呼び出し側が指定する上限は引き続き任意です。
+        # 引数解析時に任意の最大値で制限されることもありません。
         call("plan", [source], root/"optional.zip", "--max-input-mib", "1", expected_error="input_budget")
         call("plan", [source], root/"optional.zip", "--max-output-mib", "1", expected_error="output_budget")
         plan, _, _ = call("plan", [source], root/"optional.zip", "--max-input-mib", "0", "--max-output-mib", "0", "--max-blocks", "0")
@@ -174,7 +174,7 @@ def main():
             assert peak < 96*MIB
             record(fmt+"/16GiB sparse input planning", peak, elapsed, output_bytes=plan["archive_bytes"])
 
-        # Stop the real writer after it has created a partial output.
+        # 実際の書き込み処理で出力途中のファイルが作成された後に停止します。
         cancelled = root/"cancel.zip"
         with tempfile.TemporaryFile() as log:
             creationflags = subprocess.CREATE_NEW_PROCESS_GROUP if os.name == "nt" else 0
@@ -210,7 +210,7 @@ def main():
             record("OS write failure removes partial output", 0, 0)
 
         if args.large:
-            assert shutil.disk_usage(root).free > 8*GIB, "Not enough free space for the ZIP64 fixture"
+            assert shutil.disk_usage(root).free > 8*GIB, "ZIP64のテストデータを作成するための空き容量が不足しています"
             big = root/"a-large.bin"
             sparse_file(big, 4*GIB+257)
             tail = root/"z-tail.txt";tail.write_bytes(b"after the 4 GiB offset")
