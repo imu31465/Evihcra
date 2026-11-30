@@ -90,10 +90,10 @@ def inspect_deflate(raw, expected):
 
 
 def main():
-    parser = argparse.ArgumentParser()
-    parser.add_argument("--exe", required=True, type=Path)
-    parser.add_argument("--sevenzip", required=True, type=Path)
-    parser.add_argument("--report", type=Path)
+    parser = argparse.ArgumentParser(description="実際のCLIでアーカイブを生成し、独立した展開ツールとの互換性を検証します。")
+    parser.add_argument("--exe", required=True, type=Path, help="検証するevihcra-cliのパス")
+    parser.add_argument("--sevenzip", required=True, type=Path, help="独立した7-Zip実行ファイルのパス")
+    parser.add_argument("--report", type=Path, help="検証結果をJSONファイルへ保存するパス")
     parser.add_argument("--samples-output", type=Path,
                         help="成功した各生成結果を、対応する入力ファイルとともに新しいディレクトリへ保存します")
     args = parser.parse_args()
