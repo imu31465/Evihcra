@@ -86,7 +86,7 @@ def main():
                 win32gui.SendMessage(control(identifier), win32con.CB_SETCURSEL, value, 0)
                 win32gui.SendMessage(win32gui.GetParent(control(identifier)), win32con.WM_COMMAND, win32api.MAKELONG(identifier, win32con.CBN_SELCHANGE), control(identifier))
 
-            win32gui.SendMessage(window, win32con.WM_COMMAND, 320, 0)  # Language = zh
+            win32gui.SendMessage(window, win32con.WM_COMMAND, 320, 0)  # Language = ja
             win32gui.SendMessage(window, win32con.WM_COMMAND, 311, 0)  # Theme = light
             assert win32gui.GetClassName(control(100)) == "SysListView32"
             assert not win32gui.GetWindowLong(window, win32con.GWL_STYLE) & win32con.WS_VSCROLL
@@ -128,7 +128,7 @@ def main():
                 dc.DeleteDC()
                 win32gui.ReleaseDC(window, source_dc)
 
-            screenshot("gui-zh-light.png")
+            screenshot("gui-ja-light.png")
             win32gui.SendMessage(window, win32con.WM_COMMAND, 321, 0)
             win32gui.SendMessage(window, win32con.WM_COMMAND, 312, 0)
             assert win32gui.GetWindowText(control(114)) == "Create archive"
@@ -254,7 +254,7 @@ def main():
             win32gui.PostMessage(window, win32con.WM_CLOSE, 0, 0)
             process.wait(timeout=10)
             assert process.returncode == 0
-        report = {"status": "PASS", "exe_sha256": hashlib.sha256(args.exe.read_bytes()).hexdigest(), "checks": ["native report list", "compact window without page scrolling", "actual GUI preview", "actual GUI creation + independent ZIP decode", "zh/en via settings commands", "light/dark", "conditional codec/password controls", "encrypted controls fit default window", "actual settings popup + submenu structure", "native combo key selection", "encrypted preview to create + independent 7-Zip test", "Tab focus traversal", "worker cancellation", "recovery after cancellation", "short-window panel scrolling", "empty-input action state", "clean exit"], "limits": "Automated GUI smoke only; manual menu mouse selection, DPI, accessibility and visual acceptance remain open."}
+        report = {"status": "PASS", "exe_sha256": hashlib.sha256(args.exe.read_bytes()).hexdigest(), "checks": ["native report list", "compact window without page scrolling", "actual GUI preview", "actual GUI creation + independent ZIP decode", "ja/en via settings commands", "light/dark", "conditional codec/password controls", "encrypted controls fit default window", "actual settings popup + submenu structure", "native combo key selection", "encrypted preview to create + independent 7-Zip test", "Tab focus traversal", "worker cancellation", "recovery after cancellation", "short-window panel scrolling", "empty-input action state", "clean exit"], "limits": "Automated GUI smoke only; manual menu mouse selection, DPI, accessibility and visual acceptance remain open."}
         (args.evidence / "gui-report.json").write_text(json.dumps(report, indent=2), encoding="utf-8")
         print(json.dumps(report))
     finally:
