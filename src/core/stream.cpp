@@ -22,7 +22,7 @@ void Checksums::update(const std::uint8_t *data, std::size_t length) {
     }();
     bytes = add64(bytes, length);
     while (length) {
-        // 5552 is the maximum Adler-32 batch that cannot overflow uint32_t.
+        // 5552はuint32_tをオーバーフローさせずに処理できるAdler-32の最大バッチ数です。
         auto n = std::min<std::size_t>(5552, length);
         for (std::size_t i = 0; i < n; ++i) {
             auto b = *data++;
@@ -191,8 +191,8 @@ void AtomicOutput::commit() {
     control_.check();
     if (::link(temporary_.c_str(), output_.c_str()) != 0)
         throw Error("commit");
-    // The hard link commits without replacing an existing destination. The
-    // destructor removes our original temporary name after this point.
+    // ハードリンクによって、既存の出力先を置き換えずに生成物を確定します。
+    // この処理以降、一時ファイルの元の名前はデストラクターが削除します。
 #endif
 }
 void BufferedSink::write(const std::uint8_t *data, std::size_t n) {
