@@ -67,11 +67,11 @@ def zeros(stream, size):
 
 
 def main():
-    parser = argparse.ArgumentParser()
-    parser.add_argument("--exe", required=True, type=Path)
-    parser.add_argument("--sevenzip", required=True, type=Path)
-    parser.add_argument("--report", required=True, type=Path)
-    parser.add_argument("--large", action="store_true")
+    parser = argparse.ArgumentParser(description="大容量入力、ストリーム処理、ZIP64、キャンセル時の後始末を検証します。")
+    parser.add_argument("--exe", required=True, type=Path, help="検証するevihcra-cliのパス")
+    parser.add_argument("--sevenzip", required=True, type=Path, help="独立した7-Zip実行ファイルのパス")
+    parser.add_argument("--report", required=True, type=Path, help="検証結果を保存するJSONファイルのパス")
+    parser.add_argument("--large", action="store_true", help="4 GiB超の入力と65,536項目のZIP64テストを追加します（8 GiB以上の空き容量が必要です）")
     args = parser.parse_args()
     exe, seven = args.exe.resolve(), args.sevenzip.resolve()
     cases = []
