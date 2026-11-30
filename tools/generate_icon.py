@@ -1,4 +1,4 @@
-"""Create the Windows ICO and README image from the project-owned source PNG.
+"""プロジェクトで管理する元PNGから、Windows用ICOとREADME用画像を生成します。
 
 Run after replacing src/windows/assets/icon.png. Pillow is only needed when
 regenerating these checked-in assets, never to build or run Evihcra.
@@ -18,8 +18,8 @@ def main():
     with Image.open(source) as image:
         original_size = image.size
         artwork = image.convert("RGBA")
-        # Preserve every edge and the original proportions; only add transparent
-        # margins if a future source image is not square.
+        # 画像の端と元の縦横比を維持します。将来、元画像が正方形でなくなった場合のみ、
+        # 透明な余白を追加します。
         square = max(artwork.size)
         canvas = Image.new("RGBA", (square, square), (0, 0, 0, 0))
         canvas.alpha_composite(artwork, ((square-artwork.width)//2, (square-artwork.height)//2))
@@ -36,7 +36,7 @@ def main():
                 "files": {p.relative_to(root).as_posix(): hashlib.sha256(p.read_bytes()).hexdigest()
                           for p in outputs}}
     (source.parent / "icon-manifest.json").write_text(json.dumps(manifest, indent=2)+"\n", encoding="utf-8")
-    print(f"Generated {destination.name}: {len(sizes)} sizes; transparency preserved.")
+    print(f"{destination.name}を生成しました：{len(sizes)}種類、透過情報を保持")
 
 
 if __name__ == "__main__":
