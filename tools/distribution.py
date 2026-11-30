@@ -1,4 +1,4 @@
-"""Review, export source and build local packages from the distribution allowlist.
+"""配布許可リストを検査し、ソースコードを出力してローカル用パッケージを生成します。
 
 Outputs must be new. This tool never commits, uploads or deletes an existing tree.
 """
@@ -146,12 +146,12 @@ def gitignore_check(root, manifest, sources):
     expected = expected_gitignore(manifest)
     if (root / ".gitignore").read_text(encoding="utf-8") != expected:
         raise ValueError(".gitignore drift: run with --write-gitignore after reviewing the manifest")
-    # Check generated rule coverage without initializing or mutating a repository.
+    # リポジトリを初期化・変更せずに、生成ルールの適用範囲を確認します。
     candidates = sorted(set(sources) | set(manifest["internal_only"]["files"]) |
                         {f"{tree}/private-probe.txt" for tree in manifest["internal_only"]["trees"]} |
                         {"new-unclassified.txt", "docs/new-internal-note.md", "src/test.pdb"})
-    # A pure pattern inventory is sufficient when Git is not initialized; use
-    # git check-ignore only in an existing repository and never create one.
+    # Gitが初期化されていない場合はパターン一覧だけで確認できます。
+    # git check-ignoreは既存リポジトリ内だけで使用し、新しいリポジトリは作成しません。
     if not (root / ".git").exists():
         return {"mode": "manifest-and-generated-rules", "repository_initialized": False,
                 "candidates": len(candidates)}
@@ -234,7 +234,7 @@ def package_export(root, manifest, inventories, destination, version, self_encod
         raise ValueError("In-workspace packages must stay inside .cache, evidence or dist")
     if not re.fullmatch(r"[0-9]+\.[0-9]+\.[0-9]+(?:[-+][A-Za-z0-9.-]+)?", version):
         raise ValueError("Invalid package version")
-    # Resolve and check every source before making a package directory.
+    # パッケージ用ディレクトリを作成する前に、すべての入力元を解決して検証します。
     checked = {target: [(safe_file(root, row["source"]), row["destination"]) for row in rows]
                for target, rows in inventories.items()}
     destination.mkdir(parents=True)
@@ -245,7 +245,7 @@ def package_export(root, manifest, inventories, destination, version, self_encod
             raise ValueError("Target must be a single path component")
         stage = destination / name
         stage.mkdir()
-        # Preserve empty source folders in the experiments as well as file bytes.
+        # ファイルのバイト列だけでなく、実験データ内の空フォルダーも保持します。
         for tree in manifest["user_package"]["trees"]:
             for current, dirs, _ in os.walk(root / tree["source"], followlinks=False):
                 for child in dirs:
@@ -299,8 +299,8 @@ def package_export(root, manifest, inventories, destination, version, self_encod
                 for path in members:
                     bundle.add(path, arcname=path.relative_to(stage.parent).as_posix(), recursive=False, filter=permissions)
             if self_encoder:
-                # Prepare a permission-preserving TAR, then encode its bytes with
-                # Evihcra. The application intentionally does not preserve modes.
+                # まずアクセス権限を保持したTARを作成し、そのバイト列をEvihcraで符号化します。
+                # アプリケーション自体はアクセス権限を保持しない仕様です。
                 with tempfile.NamedTemporaryFile(prefix=name + "-", suffix=".tar", dir=destination, delete=False) as temporary:
                     tar_path = Path(temporary.name)
                 try:
@@ -340,10 +340,10 @@ def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--write-gitignore", action="store_true")
     parser.add_argument("--source-output", type=Path)
-    parser.add_argument("--package-output", type=Path, help="Stage, archive and verify all package targets locally")
-    parser.add_argument("--self-encoder", type=Path, help="Use this Evihcra CLI to encode the complete packages")
+    parser.add_argument("--package-output", type=Path, help="すべての配布対象をローカルでステージング、アーカイブ化、検証します")
+    parser.add_argument("--self-encoder", type=Path, help="このEvihcra CLIを使って完全なパッケージを符号化します")
     parser.add_argument("--self-size-mib", type=float, default=10,
-                        help="Approximate package size when using --self-encoder (default: 10 MiB)")
+                        help="--self-encoder使用時のパッケージ目標サイズ（既定値：10 MiB）")
     parser.add_argument("--report", type=Path)
     args = parser.parse_args()
     if args.self_encoder and not args.package_output:
