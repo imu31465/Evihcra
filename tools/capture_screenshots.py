@@ -241,7 +241,7 @@ def main():
             if args.samples_output:
                 kept = args.samples_output.resolve()
                 kept.mkdir(parents=True, exist_ok=False)
-                shutil.copytree(inputs, kept / "原始文件")
+                shutil.copytree(inputs, kept / "元ファイル")
                 shutil.copyfile(dest, kept / "demo-300.zip")
                 checks.append("実際のスクリーンショット用入力とZIPを実験データとして保存")
         report = {"status": "PASS", "exe_sha256": hashlib.sha256(exe.read_bytes()).hexdigest(),
