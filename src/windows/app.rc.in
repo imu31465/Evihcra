@@ -1,3 +1,4 @@
+#pragma code_page(65001)
 #include <windows.h>
 1 RT_MANIFEST "app.manifest"
 501 RCDATA "project-license.txt"
@@ -14,7 +15,7 @@
 BEGIN
  BLOCK "StringFileInfo"
  BEGIN
-  BLOCK "040904b0"
+  BLOCK "041104b0"
   BEGIN
    VALUE "CompanyName", "EternalBlaze"
    VALUE "FileDescription", "不圧縮パック（Evihcra）"
@@ -26,6 +27,6 @@ BEGIN
  END
  BLOCK "VarFileInfo"
  BEGIN
-  VALUE "Translation", 0x409, 1200
+  VALUE "Translation", 0x411, 1200
  END
 END
