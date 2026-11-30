@@ -1,6 +1,6 @@
 """実際のWin32アプリを起動し、見積もり・生成、言語／テーマの切り替え、キャンセルを検証します。
 
-Only operates on the process created here and restores its settings afterward.
+このテストで起動したプロセスだけを操作し、終了後に設定を元の状態へ戻します。
 """
 import argparse
 import ctypes
@@ -26,14 +26,14 @@ def wait_until(predicate, seconds=15):
         if value:
             return value
         time.sleep(0.05)
-    raise AssertionError("GUI operation timed out")
+    raise AssertionError("GUIの操作がタイムアウトしました")
 
 
 def main():
     ctypes.windll.user32.SetProcessDpiAwarenessContext(ctypes.c_void_p(-4))
-    parser = argparse.ArgumentParser()
-    parser.add_argument("--exe", type=Path, required=True)
-    parser.add_argument("--evidence", type=Path, required=True)
+    parser = argparse.ArgumentParser(description="WindowsネイティブGUIの表示、操作、生成、キャンセルを自動検証します。")
+    parser.add_argument("--exe", type=Path, required=True, help="検証するEvihcra.exeのパス")
+    parser.add_argument("--evidence", type=Path, required=True, help="スクリーンショットと検証結果の保存先")
     args = parser.parse_args()
     args.evidence.mkdir(parents=True, exist_ok=True)
     key_path = r"Software\EternalBlaze\Evihcra"
