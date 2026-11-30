@@ -44,11 +44,11 @@
 !/tools/capture_screenshots.py
 !/tools/distribution.py
 !/tools/generate_icon.py
-!/紹介記事.md
 !/実験ファイル/demo-300.zip
 !/実験ファイル/notes.txt
 !/実験ファイル/sample.bin
 !/実験ファイル/table.csv
+!/紹介記事.md
 
 # 生成中間ファイルや秘密鍵などの機密情報は含めません。
 **/__pycache__/**
