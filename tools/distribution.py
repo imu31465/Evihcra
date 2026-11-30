@@ -1,6 +1,6 @@
 """配布許可リストを検査し、ソースコードを出力してローカル用パッケージを生成します。
 
-Outputs must be new. This tool never commits, uploads or deletes an existing tree.
+出力先には新しいディレクトリを指定してください。このツールは既存のツリーをコミット、アップロード、削除しません。
 """
 import argparse
 import fnmatch
@@ -20,9 +20,9 @@ import zipfile
 def relative(value):
     path = PurePosixPath(value)
     if path.is_absolute() or not path.parts or any(part in ("", ".", "..") for part in path.parts):
-        raise ValueError(f"Unsafe manifest path: {value}")
+        raise ValueError(f"マニフェスト内のパスが安全ではありません: {value}")
     if "\\" in value or ":" in value:
-        raise ValueError(f"Nonportable manifest path: {value}")
+        raise ValueError(f"複数環境で利用できないマニフェストのパスです: {value}")
     return path.as_posix()
 
 
@@ -35,14 +35,14 @@ def safe_file(root, name):
     name = relative(name)
     path = root / name
     if not path.is_file() or linked(path):
-        raise ValueError(f"Missing or linked file: {name}")
+        raise ValueError(f"ファイルが存在しないか、リンクされています: {name}")
     for parent in path.parents:
         if parent == root:
             break
         if linked(parent):
-            raise ValueError(f"Linked directory: {parent}")
+            raise ValueError(f"ディレクトリがリンクされています: {parent}")
     if not path.resolve().is_relative_to(root):
-        raise ValueError(f"Path escapes source root: {name}")
+        raise ValueError(f"パスがソースルートの外を指しています: {name}")
     return path
 
 
@@ -50,11 +50,11 @@ def tree_files(root, value):
     name = relative(value)
     tree = root / name
     if not tree.is_dir() or linked(tree):
-        raise ValueError(f"Missing or linked source directory: {name}")
+        raise ValueError(f"ソースディレクトリが存在しないか、リンクされています: {name}")
     for current, dirs, files in os.walk(tree, followlinks=False):
         for child in dirs:
             if linked(Path(current) / child):
-                raise ValueError(f"Linked directory in source tree: {child}")
+                raise ValueError(f"ソースツリー内にリンクされたディレクトリがあります: {child}")
         for child in files:
             path = Path(current) / child
             yield safe_file(root, path.relative_to(root).as_posix())
@@ -78,14 +78,14 @@ def expected_gitignore(manifest):
     for item in public["files"] + public["trees"]:
         path = PurePosixPath(item)
         parents.update(parent.as_posix() for parent in path.parents if str(parent) != ".")
-    rows = ["# Generated from distribution/manifest.json by tools/distribution.py --write-gitignore.",
-            "# Unlisted files remain local. Review a source export before publishing.", "/*"]
+    rows = ["# distribution/manifest.jsonからtools/distribution.py --write-gitignoreで生成されます。",
+            "# 一覧にないファイルはローカルに残します。公開前にソースの出力内容を確認してください。", "/*"]
     for parent in sorted(parents, key=lambda item: (item.count("/"), item)):
         rows += [f"!/{parent}/", f"/{parent}/*"]
     for tree in sorted(public["trees"]):
         rows += [f"!/{tree}/", f"!/{tree}/**"]
     rows.extend(f"!/{name}" for name in sorted(public["files"]))
-    rows += ["", "# Never include generated intermediates or private key material."]
+    rows += ["", "# 生成中間ファイルや秘密鍵などの機密情報は含めません。"]
     rows.extend(public["reject_globs"])
     return "\n".join(rows) + "\n"
 
@@ -109,7 +109,7 @@ def user_inventory(root, manifest):
             source = relative(entry["source"])
             destination = relative(entry["destination"])
             if destination.casefold() in destinations:
-                raise ValueError(f"Duplicate package destination: {target}/{destination}")
+                raise ValueError(f"パッケージ内の出力先が重複しています: {target}/{destination}")
             destinations.add(destination.casefold())
             rows.append({"source": source, "destination": destination,
                          "exists": (root / source).is_file()})
@@ -145,7 +145,7 @@ def review(root, manifest, sources):
 def gitignore_check(root, manifest, sources):
     expected = expected_gitignore(manifest)
     if (root / ".gitignore").read_text(encoding="utf-8") != expected:
-        raise ValueError(".gitignore drift: run with --write-gitignore after reviewing the manifest")
+        raise ValueError(".gitignoreの内容が生成ルールと一致しません。マニフェストを確認してから--write-gitignoreを実行してください")
     # リポジトリを初期化・変更せずに、生成ルールの適用範囲を確認します。
     candidates = sorted(set(sources) | set(manifest["internal_only"]["files"]) |
                         {f"{tree}/private-probe.txt" for tree in manifest["internal_only"]["trees"]} |
@@ -163,21 +163,21 @@ def gitignore_check(root, manifest, sources):
     ignored = set(process.stdout.decode("utf-8").split("\0"))
     for name in sources:
         if name in ignored:
-            raise ValueError(f"Public source accidentally ignored: {name}")
+            raise ValueError(f"公開対象のソースが誤って除外されています: {name}")
     for name in manifest["internal_only"]["files"]:
         if name not in ignored:
-            raise ValueError(f"Internal file not ignored: {name}")
+            raise ValueError(f"内部ファイルが除外されていません: {name}")
     return {"mode": "git-check-ignore", "candidates": len(candidates)}
 
 
 def source_export(root, sources, destination):
     destination = destination.resolve()
     if destination.exists():
-        raise ValueError("Export destination must be new; this tool never overwrites a tree")
+        raise ValueError("ソースの出力先には新しいディレクトリを指定してください。既存のツリーは上書きしません")
     if destination == root or root.is_relative_to(destination):
-        raise ValueError("Export destination cannot be the workspace or an ancestor")
+        raise ValueError("ソースの出力先に作業ディレクトリまたはその親ディレクトリは指定できません")
     if destination.is_relative_to(root) and destination.relative_to(root).parts[0] not in (".cache", "evidence", "dist"):
-        raise ValueError("An in-workspace export must stay inside .cache, evidence or dist")
+        raise ValueError("作業ディレクトリ内へ出力する場合は.cache、evidence、distのいずれかを指定してください")
     destination.mkdir(parents=True)
     for name, source in sources.items():
         target = destination / name
@@ -185,10 +185,10 @@ def source_export(root, sources, destination):
         shutil.copy2(source, target)
     actual = {p.relative_to(destination).as_posix() for p in destination.rglob("*") if p.is_file()}
     if actual != set(sources):
-        raise ValueError("Source export file set mismatch")
+        raise ValueError("出力したソースのファイル一覧が一致しません")
     for name, source in sources.items():
         if hashlib.sha256(source.read_bytes()).digest() != hashlib.sha256((destination/name).read_bytes()).digest():
-            raise ValueError(f"Source export content mismatch: {name}")
+            raise ValueError(f"出力したソースの内容が一致しません: {name}")
     return {"path": str(destination), "files": len(sources), "verified": True}
 
 
@@ -208,7 +208,7 @@ def self_archive(executable, source, archive, fmt, wanted_bytes):
     source_bytes = (source.stat().st_size if source.is_file() else
                     sum(p.stat().st_size for p in source.rglob("*") if p.is_file()))
     if not source_bytes:
-        raise ValueError("Cannot size an archive from empty input")
+        raise ValueError("空の入力からアーカイブサイズを計算することはできません")
     target = wanted_bytes * 100 / source_bytes
     command = [str(executable), "create", str(source), "-o", str(archive), "--format", fmt,
                "--target", repr(target), "--tolerance", "0.05", "--json"]
@@ -218,7 +218,7 @@ def self_archive(executable, source, archive, fmt, wanted_bytes):
     result = json.loads(process.stdout.decode("utf-8"))
     actual = archive.stat().st_size
     if actual != result["archive_bytes"] or abs(actual - wanted_bytes) > max(1024, wanted_bytes * 0.01):
-        raise ValueError("Self-created package is outside the requested size range")
+        raise ValueError("Evihcra自身で生成したパッケージが指定サイズの範囲外です")
     return {"requested_bytes": wanted_bytes, "source_bytes": source_bytes,
             "archive_bytes": actual, "ratio_percent": result["ratio_percent"],
             "encoder_sha256": digest(executable)}
@@ -227,13 +227,13 @@ def self_archive(executable, source, archive, fmt, wanted_bytes):
 def package_export(root, manifest, inventories, destination, version, self_encoder=None, wanted_bytes=None):
     destination = destination.resolve()
     if destination.exists():
-        raise ValueError("Package output must be a new directory")
+        raise ValueError("パッケージの出力先には新しいディレクトリを指定してください")
     if destination == root or root.is_relative_to(destination):
-        raise ValueError("Package output cannot be the workspace or an ancestor")
+        raise ValueError("パッケージの出力先に作業ディレクトリまたはその親ディレクトリは指定できません")
     if destination.is_relative_to(root) and destination.relative_to(root).parts[0] not in (".cache", "evidence", "dist"):
-        raise ValueError("In-workspace packages must stay inside .cache, evidence or dist")
+        raise ValueError("作業ディレクトリ内にパッケージを出力する場合は.cache、evidence、distのいずれかを指定してください")
     if not re.fullmatch(r"[0-9]+\.[0-9]+\.[0-9]+(?:[-+][A-Za-z0-9.-]+)?", version):
-        raise ValueError("Invalid package version")
+        raise ValueError("パッケージのバージョンが正しくありません")
     # パッケージ用ディレクトリを作成する前に、すべての入力元を解決して検証します。
     checked = {target: [(safe_file(root, row["source"]), row["destination"]) for row in rows]
                for target, rows in inventories.items()}
@@ -242,7 +242,7 @@ def package_export(root, manifest, inventories, destination, version, self_encod
     for target, entries in checked.items():
         name = f"Evihcra-{version}-{relative(target)}"
         if "/" in target:
-            raise ValueError("Target must be a single path component")
+            raise ValueError("配布対象の名前には単一のパス要素を指定してください")
         stage = destination / name
         stage.mkdir()
         # ファイルのバイト列だけでなく、実験データ内の空フォルダーも保持します。
@@ -262,7 +262,7 @@ def package_export(root, manifest, inventories, destination, version, self_encod
             shutil.copy2(source, output)
             hashes[path] = digest(source)
             if digest(output) != hashes[path]:
-                raise ValueError(f"Package copy mismatch: {target}/{path}")
+                raise ValueError(f"パッケージへコピーした内容が一致しません: {target}/{path}")
         sums = stage / "SHA256SUMS.txt"
         sums.write_text("".join(f"{checksum}  {path}\n" for path, checksum in sorted(hashes.items())), encoding="utf-8")
         hashes[sums.name] = digest(sums)
@@ -322,11 +322,11 @@ def package_export(root, manifest, inventories, destination, version, self_encod
                         with bundle.extractfile(entry) as stream:
                             actual[entry.name] = digest_stream(stream)
                         if entry.name == name + "/evihcra-cli" and entry.mode != 0o755:
-                            raise ValueError("Linux CLI is missing executable mode")
+                            raise ValueError("Linux CLIに実行権限が設定されていません")
                     else:
-                        raise ValueError(f"Unexpected package entry: {entry.name}")
+                        raise ValueError(f"想定外のパッケージ項目があります: {entry.name}")
         if actual != expected or actual_dirs != directories:
-            raise ValueError(f"Archive content mismatch: {target}")
+            raise ValueError(f"アーカイブの内容が一致しません: {target}")
         result.append({"target": target, "stage": str(stage), "archive": str(archive),
                        "files": len(expected), "experiment_files": sum(p.startswith("実験ファイル/") for p in hashes),
                        "bytes": archive.stat().st_size, "sha256": digest(archive), "verified": True,
@@ -337,22 +337,22 @@ def package_export(root, manifest, inventories, destination, version, self_encod
 
 
 def main():
-    parser = argparse.ArgumentParser()
-    parser.add_argument("--write-gitignore", action="store_true")
-    parser.add_argument("--source-output", type=Path)
+    parser = argparse.ArgumentParser(description="配布マニフェストの検査、公開ソースの出力、ユーザーパッケージの生成を行います。")
+    parser.add_argument("--write-gitignore", action="store_true", help="マニフェストから.gitignoreを再生成します")
+    parser.add_argument("--source-output", type=Path, help="公開対象のソースを新しいディレクトリへ出力します")
     parser.add_argument("--package-output", type=Path, help="すべての配布対象をローカルでステージング、アーカイブ化、検証します")
     parser.add_argument("--self-encoder", type=Path, help="このEvihcra CLIを使って完全なパッケージを符号化します")
     parser.add_argument("--self-size-mib", type=float, default=10,
                         help="--self-encoder使用時のパッケージ目標サイズ（既定値：10 MiB）")
-    parser.add_argument("--report", type=Path)
+    parser.add_argument("--report", type=Path, help="検証結果をJSONファイルへ保存します")
     args = parser.parse_args()
     if args.self_encoder and not args.package_output:
-        parser.error("--self-encoder requires --package-output")
+        parser.error("--self-encoderを使用する場合は--package-outputも指定してください")
     if not math.isfinite(args.self_size_mib) or args.self_size_mib <= 0:
-        parser.error("--self-size-mib must be a positive finite number")
+        parser.error("--self-size-mibには0より大きい有限数を指定してください")
     encoder = args.self_encoder.resolve() if args.self_encoder else None
     if encoder and not encoder.is_file():
-        parser.error("--self-encoder must point to a built Evihcra CLI")
+        parser.error("--self-encoderにはビルド済みのEvihcra CLIを指定してください")
     root = Path(__file__).resolve().parents[1]
     manifest_path = root / "distribution/manifest.json"
     manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
@@ -366,7 +366,7 @@ def main():
     result["source_hashes"] = {name: hashlib.sha256(path.read_bytes()).hexdigest()
                                 for name, path in sources.items()}
     if result["unclassified"] and (args.source_output or args.package_output):
-        raise ValueError("Classify every workspace file before exporting or packaging")
+        raise ValueError("ソース出力またはパッケージ生成の前に、作業ディレクトリ内の全ファイルを分類してください")
     if args.source_output:
         result["source_export"] = source_export(root, sources, args.source_output)
     if args.package_output:
