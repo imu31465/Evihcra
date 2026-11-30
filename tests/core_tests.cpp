@@ -98,7 +98,7 @@ int main() {
         for (const auto &item : fs::directory_iterator(directory))
             check(item.path() == source, "Cancellation leaves no temporary output");
         check(json_escape("a\n\"\\") == "a\\u000a\\\"\\\\", "JSON escaping");
-        std::cout << "Core invariants passed\n";
+        std::cout << "コアの不変条件をすべて確認しました\n";
         return 0;
     } catch (const std::exception &e) {
         std::cerr << e.what() << '\n';
