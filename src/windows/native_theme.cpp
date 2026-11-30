@@ -1,5 +1,5 @@
-// Native-control painting for Evihcra. Layout and behavior were reviewed against
-// ElegantHLK and AkashaVeil; this implementation is project-authored.
+// Evihcra用のネイティブコントロール描画処理です。レイアウトと動作はElegantHLKおよびAkashaVeilを参考に確認し、
+// この実装自体は本プロジェクトで作成しています。
 #include "native_theme.hpp"
 #include <windowsx.h>
 #include <objidl.h>
@@ -354,7 +354,7 @@ void draw_menu_item(const DRAWITEMSTRUCT &d, const Theme &t) {
         g.DrawLine(&pen, x, cy, x + t.px(3), cy + t.px(3));
         g.DrawLine(&pen, x + t.px(3), cy + t.px(3), x + t.px(9), cy - t.px(4));
     }
-    // Win32 supplies the submenu arrow for hSubMenu, including owner-drawn items.
+    // オーナー描画項目であっても、hSubMenuが設定されていればWin32がサブメニュー矢印を描画します。
     RECT r = d.rcItem;
     r.left += t.px(26);
     r.right -= t.px(20);
