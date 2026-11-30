@@ -99,7 +99,7 @@ def main():
             assert buffer.value == str(dest), (buffer.value, str(dest))
             click(113)  # Preview
             wait_until(lambda: win32gui.IsWindowEnabled(control(113)))
-            assert "预计产物" in win32gui.GetWindowText(control(121))
+            assert "見積もりサイズ" in win32gui.GetWindowText(control(121))
             assert not dest.exists()
             click(114)  # Create
             wait_until(lambda: win32gui.IsWindowEnabled(control(114)))
