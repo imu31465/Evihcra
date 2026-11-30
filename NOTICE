@@ -1,17 +1,18 @@
-Evihcra / 不压缩包
+Evihcra / 不圧縮パック
 Copyright 2026 Henglie / EternalBlaze
-Project-authored code is licensed under Apache-2.0. See LICENSE.
+
+プロジェクト独自のコードはApache-2.0ライセンスで公開されています。詳細はLICENSEを参照してください。
 
 Mbed TLS 3.6.5
-Copyright The Mbed TLS Contributors. Individual files retain upstream notices.
-Used under the Apache-2.0 alternative of its dual license.
-Source: https://github.com/Mbed-TLS/mbedtls/tree/v3.6.5
-License: third_party/mbedtls/LICENSE.
-The AES, SHA-1, SHA-256, HMAC/PBKDF2, constant-time and platform utility
-sources are compiled into the application. Included upstream files are
-unmodified. The project configuration is src/core/crypto_config.h.
-Source archive SHA256:
+Copyright The Mbed TLS Contributors. 各ファイルには、それぞれの上流プロジェクトの著作権表示が保持されています。
+デュアルライセンスのうちApache-2.0ライセンスを適用しています。
+ソースコード：https://github.com/Mbed-TLS/mbedtls/tree/v3.6.5
+ライセンス：third_party/mbedtls/LICENSE
+
+AES、SHA-1、SHA-256、HMAC/PBKDF2、定時間処理、およびプラットフォーム関連のユーティリティーのソースコードをアプリケーションに組み込んでいます。上流から取得したファイルは変更していません。プロジェクト側の設定はsrc/core/crypto_config.hにあります。
+
+ソースアーカイブのSHA-256：
 b7cbbfb717f0c38521192d7954a2eb6b7ada5a10a44f72dadbae6655e7300023
 
-7-Zip is used only as an independent development-time test decoder.
-No 7-Zip or UnRAR source code or executable is linked into the application.
+7-Zipは開発時の独立した展開テストにのみ使用します。
+7-ZipまたはUnRARのソースコードや実行ファイルは、アプリケーションにリンク・同梱していません。
