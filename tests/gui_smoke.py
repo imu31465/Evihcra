@@ -86,8 +86,8 @@ def main():
                 win32gui.SendMessage(control(identifier), win32con.CB_SETCURSEL, value, 0)
                 win32gui.SendMessage(win32gui.GetParent(control(identifier)), win32con.WM_COMMAND, win32api.MAKELONG(identifier, win32con.CBN_SELCHANGE), control(identifier))
 
-            win32gui.SendMessage(window, win32con.WM_COMMAND, 320, 0)  # Language = ja
-            win32gui.SendMessage(window, win32con.WM_COMMAND, 311, 0)  # Theme = light
+            win32gui.SendMessage(window, win32con.WM_COMMAND, 320, 0)  # 言語を日本語に設定
+            win32gui.SendMessage(window, win32con.WM_COMMAND, 311, 0)  # ライトテーマに設定
             assert win32gui.GetClassName(control(100)) == "SysListView32"
             assert not win32gui.GetWindowLong(window, win32con.GWL_STYLE) & win32con.WS_VSCROLL
             assert not win32gui.IsWindowVisible(control(108)), "ZIP形式では7zの圧縮方式を表示しないこと"
