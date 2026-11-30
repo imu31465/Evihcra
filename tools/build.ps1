@@ -26,4 +26,4 @@ if ($LASTEXITCODE -ne 0) { throw 'Build failed.' }
 if ($Arch -ne 'arm64') {
     & (Join-Path (Split-Path $cmakePath) 'ctest.exe') --test-dir $buildDir --output-on-failure
     if ($LASTEXITCODE -ne 0) { throw 'Tests failed.' }
-} else { Write-Output 'ARM64 cross build complete; execution requires an ARM64 device.' }
+} else { Write-Output 'ARM64のクロスビルドが完了しました。実行にはARM64デバイスが必要です。' }
