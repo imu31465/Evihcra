@@ -439,7 +439,7 @@ void layout_side() {
     auto put = [&](int id, int x, int y, int w, int h) {
         positions.push_back({app.c.at(id), px(x), px(y) - shift, px(w), px(h)});
     };
-    int y = 24, labelWidth = app.lang == "en" ? 78 : 68, fieldX = 12 + labelWidth,
+    int y = 24, labelWidth = app.lang == "en" ? 78 : 112, fieldX = 12 + labelWidth,
         fieldWidth = width - fieldX - 12;
     auto row = [&](int label, int control) {
         put(label, 12, y + 2, labelWidth - 4, 21);
@@ -488,7 +488,7 @@ void layout() {
     RECT r{};
     GetClientRect(app.window, &r);
     int width = MulDiv(r.right, 96, app.dpi), height = MulDiv(r.bottom, 96, app.dpi);
-    int sideWidth = app.lang == "en" ? 280 : 260, sideX = width - 10 - sideWidth,
+    int sideWidth = app.lang == "en" ? 280 : 340, sideX = width - 10 - sideWidth,
         leftWidth = sideX - 20;
     int bodyHeight = std::max(80, height - 122);
     std::vector<Placement> positions;
@@ -496,14 +496,21 @@ void layout() {
         positions.push_back({app.c.at(id), px(x), px(y), px(w), px(h)});
     };
     int x = 10;
-    for (auto item :
-         {std::pair<int, int>{AddFiles, 86}, {AddFolder, 94}, {Remove, 70}, {Clear, 60}}) {
+    const std::vector<std::pair<int, int>> topButtons =
+        app.lang == "en"
+            ? std::vector<std::pair<int, int>>{{AddFiles, 86}, {AddFolder, 94}, {Remove, 70}, {Clear, 60}}
+            : std::vector<std::pair<int, int>>{{AddFiles, 110}, {AddFolder, 120}, {Remove, 110}, {Clear, 82}};
+    for (auto item : topButtons) {
         put(item.first, x, 10, item.second, 26);
         x += item.second + 6;
     }
-    put(Count, x + 4, 14, std::max(30, sideX - x - 12), 19);
-    put(Settings, width - 162, 10, 74, 26);
-    put(About, width - 82, 10, 72, 26);
+    const int aboutWidth = app.lang == "en" ? 72 : 132;
+    const int settingsWidth = 74;
+    const int aboutX = width - 10 - aboutWidth;
+    const int settingsX = aboutX - 8 - settingsWidth;
+    put(Count, x + 4, 14, std::max(30, settingsX - x - 12), 19);
+    put(Settings, settingsX, 10, settingsWidth, 26);
+    put(About, aboutX, 10, aboutWidth, 26);
     put(Files, 10, 44, leftWidth, bodyHeight);
     put(Side, sideX, 44, sideWidth, bodyHeight);
     put(LOutput, 10, height - 67, app.lang == "en" ? 47 : 44, 24);
