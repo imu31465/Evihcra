@@ -1,4 +1,4 @@
-"""Independent decoder and actual CLI checks. Requires Python 3.9+ and 7-Zip.
+"""独立した展開処理と実際のCLI動作を検証します。Python 3.9以降と7-Zipが必要です。
 
 Runs only inside a new temporary directory; never extracts an untrusted input.
 Python is a development dependency, not an application runtime dependency.
@@ -22,14 +22,14 @@ import zlib
 
 
 def inspect_deflate(raw, expected):
-    """Read RFC 1951 dynamic blocks and prove that each block emits source bytes."""
+    """RFC 1951の動的ブロックを読み取り、各ブロックが元データのバイトを出力することを確認します。"""
     at = 0
 
     def bits(n):
         nonlocal at
         value = 0
         for i in range(n):
-            assert at < len(raw) * 8, "truncated bitstream"
+            assert at < len(raw) * 8, "ビットストリームが途中で切れています"
             value |= ((raw[at // 8] >> (at % 8)) & 1) << i
             at += 1
         return value
@@ -58,7 +58,7 @@ def inspect_deflate(raw, expected):
     restored, blocks = bytearray(), 0
     while True:
         final = bits(1)
-        assert bits(2) == 2, "expected dynamic Huffman block"
+        assert bits(2) == 2, "動的ハフマンブロックである必要があります"
         literal_count, distance_count, count = bits(5) + 257, bits(5) + 1, bits(4) + 4
         order = [16, 17, 18, 0, 8, 7, 9, 6, 10, 5, 11, 4, 12, 3, 13, 2, 14, 1, 15]
         lengths = [0] * 19
@@ -68,7 +68,7 @@ def inspect_deflate(raw, expected):
         lens = []
         while len(lens) < literal_count + distance_count:
             n = symbol(meta)
-            assert n <= 15, "this encoder does not emit repeat length symbols"
+            assert n <= 15, "このエンコーダーは繰り返し長さシンボルを出力しません"
             lens.append(n)
         literals = tree(lens[:literal_count])
         before = len(restored)
@@ -76,15 +76,15 @@ def inspect_deflate(raw, expected):
             byte = symbol(literals)
             if byte == 256:
                 break
-            assert byte < 256, "unexpected match token"
+            assert byte < 256, "想定外の一致トークンです"
             restored.append(byte)
         blocks += 1
-        assert len(restored) > before or (not expected and final and blocks == 1), "empty filler block"
+        assert len(restored) > before or (not expected and final and blocks == 1), "空の埋め草ブロックが含まれています"
         if final:
             break
     assert bytes(restored) == expected
-    assert (at + 7) // 8 == len(raw), "trailing bytes"
-    assert bits((-at) % 8) == 0, "nonzero final alignment"
+    assert (at + 7) // 8 == len(raw), "末尾に余分なバイトがあります"
+    assert bits((-at) % 8) == 0, "最終アラインメントの余剰ビットが0ではありません"
     assert zlib.decompress(raw, -15) == expected
     return blocks
 
@@ -95,7 +95,7 @@ def main():
     parser.add_argument("--sevenzip", required=True, type=Path)
     parser.add_argument("--report", type=Path)
     parser.add_argument("--samples-output", type=Path,
-                        help="Preserve each successful create with its exact inputs in a new directory")
+                        help="成功した各生成結果を、対応する入力ファイルとともに新しいディレクトリへ保存します")
     args = parser.parse_args()
     exe, seven = args.exe.resolve(), args.sevenzip.resolve()
     cases = []
@@ -152,7 +152,7 @@ def main():
                 dest = root / f"normal-{number}.{fmt}"
                 options = ["--format", fmt, "--target", "300"]
                 preview = cli("plan", [source], dest, *options)
-                assert not dest.exists(), "planning wrote a file"
+                assert not dest.exists(), "計画処理でファイルが作成されました"
                 result = cli("create", [source], dest, *options)
                 assert dest.stat().st_size == result["archive_bytes"] == preview["archive_bytes"]
                 assert result["ratio_percent"] is None if not payload else abs(result["ratio_percent"] - dest.stat().st_size * 100 / len(payload)) < 1e-6
@@ -178,7 +178,7 @@ def main():
                     assert (unpack7(dest) / source.name).read_bytes() == payload
                 cases.append({"case": f"{fmt}/sample-{number}", "archive_bytes": len(blob), "ratio": result["ratio_percent"]})
 
-        # Cross several I/O/AES buffers, including a non-block-aligned tail.
+        # ブロック境界に一致しない末尾部分を含め、複数のI/O／AESバッファーをまたぐデータを検証します。
         encrypted_payload = samples[2] * 33 + b"partial-tail"
         source.write_bytes(encrypted_payload)
         for fmt, codec, encryption in [("zip", "deflate", "aes256"), ("zip", "deflate", "zipcrypto"),
@@ -190,7 +190,7 @@ def main():
             assert (unpack7(dest, password) / source.name).read_bytes() == encrypted_payload
             if password:
                 p = subprocess.run([str(seven), "t", str(dest), "-pwrong-password"], capture_output=True, timeout=60)
-                assert p.returncode != 0, "wrong password accepted"
+                assert p.returncode != 0, "誤ったパスワードが受け入れられました"
             cases.append({"case": f"{fmt}/{codec}/{encryption}", "archive_bytes": dest.stat().st_size})
 
         directory = root / "目录 with spaces"
@@ -225,7 +225,7 @@ def main():
             assert archive.infolist()[0].compress_size == 717824
             assert archive.read(source.name) == source.read_bytes()
         cases.append({"case": "maximum/reference-4096", "archive_bytes": maximum.stat().st_size})
-        # Decoder failures must actually be detected (CRC corruption injection).
+        # CRCを意図的に破損させ、展開側が実際にエラーを検出することを確認します。
         corrupt = bytearray((root / "normal-2.gzip").read_bytes())
         corrupt[-8] ^= 1
         try:
@@ -264,7 +264,7 @@ def main():
         cli("plan", [source], root / "cap.xz", "--format", "xz", "--max-blocks", "1", error="block_limit")
         cli("plan", [source], root / "cap.zip", "--maximize", "--max-output-mib", "1", error="output_budget")
         if os.name != "nt":
-            # Names that a Windows decoder cannot faithfully restore are rejected.
+            # Windowsの展開ツールで元どおりに復元できない名前は拒否されることを確認します。
             for name in ("NUL.txt", "bad:name", "trailing."):
                 odd = root / name
                 odd.write_bytes(b"test")
@@ -276,7 +276,7 @@ def main():
             symlink = root / "symlink.bin"
             symlink.symlink_to(source)
             cli("plan", [symlink], root / "linked.zip", error="link")
-        assert not list(root.glob("*.tmp")), "temporary files left behind"
+        assert not list(root.glob("*.tmp")), "一時ファイルが残っています"
         cases.append({"case": "negative-inputs/no-overwrite/no-temporary-leaks"})
 
     report = {"status": "PASS", "cases": cases, "count": len(cases), "exe_sha256": hashlib.sha256(exe.read_bytes()).hexdigest(),
