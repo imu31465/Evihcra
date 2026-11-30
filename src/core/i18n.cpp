@@ -86,7 +86,7 @@ std::string text(const std::string &key, const std::string &language) {
         {"about", {"このアプリについて", "About"}},
         {"about_title", {"Evihcraについて", "About Evihcra"}},
         {"version_label", {"バージョン", "Version"}},
-        {"author_line", {"作者：恒烈 / Henglie / EternalBlaze", "Author: Henglie / EternalBlaze"}},
+        {"author_line", {"作者：Henglie / EternalBlaze", "Author: Henglie / EternalBlaze"}},
         {"repository_label", {"公開リポジトリ：Henglie/Evihcra", "Public repository: Henglie/Evihcra"}},
         {"build_date", {"ビルド日（UTC）", "Build date (UTC)"}},
         {"architecture", {"アーキテクチャ", "Architecture"}},
