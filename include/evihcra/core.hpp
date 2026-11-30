@@ -26,8 +26,8 @@ struct Options {
     double tolerance = -1.0; // percentage points; negative means nearest representable
     bool maximize = false;
     bool pure = false;
-    // Zero means no application-imposed cap. Positive values are optional
-    // caller-selected limits, not a restriction on supported file sizes.
+    // 0はアプリケーション側の上限なしを意味します。正の値を指定すると、呼び出し側が任意の上限を設定できます。
+    // これは対応可能なファイルサイズそのものを制限するものではありません。
     std::uint64_t max_blocks = 0;
     std::uint64_t max_input = 0;
     std::uint64_t max_output = 0;
